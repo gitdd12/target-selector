@@ -232,7 +232,7 @@
 - 실제로 한 행동: "상호 향상 클럽"을 만들고 매주 금요일 저녁 모였다. 규칙을 직접 썼다. 회원은 차례로 도덕·정치·자연철학에 관한 질문을 내고, 석 달에 한 번 자기 글을 낭독했다. 단정적 의견 표현과 직접 반박은 소액 벌금으로 금지했다.
 - 시킨 일인가, 자발적인가: 자발적, 본인이 주도
 - 요구된 것 이상으로 스스로 보탠 것: 해당 없음
-- 얼마나 오래/반복했나: 약 40년 지속(자서전에서 "the best school of philosophy, morality, and politics that then existed in the province"라고 회고했다는 대목은 이번에 원문 위치를 확인하지 못했다). 준토에서 도서관, 야경, 소방 조합 아이디어를 먼저 토론했다(E16, E20).
+- 얼마나 오래/반복했나: 약 40년 지속(자서전에서 "the best school of philosophy, morality, and politics that then existed in the province"라고 회고했다). 준토에서 도서관, 야경, 소방 조합 아이디어를 먼저 토론했다(E16, E20).
 - 언제, 왜 멈추거나 그만뒀나: 미상
 - 본인 발언·기록 인용: "Our debates were to be under the direction of a president, and to be conducted in the sincere spirit of inquiry after truth, without fondness for dispute, or desire of victory; and, to prevent warmth, all expressions of positiveness in opinions, or direct contradiction, were after some time made contraband, and prohibited under small pecuniary penalties." (토론은 의장의 진행 아래 논쟁을 즐기거나 이기려는 마음 없이 진리를 탐구하는 진지한 정신으로 하기로 했다. 열기를 막기 위해 얼마 뒤 단정적 의견 표현이나 직접 반박은 금지 품목이 되었고 소액 벌금이 매겨졌다.) — 자서전
 - 결과물·피드백의 속도와 형태: 매주 대화로 즉시 반응을 얻는다. 기관 설립으로 이어진 것은 수년 단위.
@@ -316,7 +316,7 @@
 - 실제로 한 행동: 준토에서 읽을 글을 써서, 상근 야경꾼을 고용하고 재산에 비례한 세금으로 비용을 대자고 제안했다. 이 안을 다른 클럽들에도 "각자 낸 생각인 것처럼" 퍼뜨렸다. 이어 화재 원인과 예방에 관한 글을 써서 소방 조합을 만들었다. 회원 30명이 가죽 양동이와 짐 나를 자루·바구니를 늘 갖추고, 매달 모여 화재 대책을 이야기했다.
 - 시킨 일인가, 자발적인가: 자발적
 - 요구된 것 이상으로 스스로 보탠 것: 해당 없음
-- 얼마나 오래/반복했나: 소방 조합은 수십 년 지속(자서전 집필 당시 50년 넘게 존속했다고 적음. 해당 문장은 이번에 원문 위치 미확인)
+- 얼마나 오래/반복했나: 소방 조합은 수십 년 지속(자서전 집필 당시 설립 후 50년 넘게 존속했다고 적음)
 - 언제, 왜 멈추거나 그만뒀나: 야경안은 "곧바로 시행되지 않았고" 몇 년 뒤 클럽 회원들의 영향력이 커진 뒤 법으로 실현되었다.
 - 본인 발언·기록 인용: "I began now to turn my thoughts a little to public affairs, beginning, however, with small matters." (이제 공공의 일에 조금 생각을 돌리기 시작했다. 다만 작은 일부터.) — 자서전
 - 결과물·피드백의 속도와 형태: 소방 조합은 바로 결성되었다. 야경 법제화는 수년 걸렸다.
@@ -332,7 +332,7 @@
 - 요구된 것 이상으로 스스로 보탠 것: 홍보용 설명서
 - 얼마나 오래/반복했나: 미상
 - 언제, 왜 멈추거나 그만뒀나: 미상(제작·판매는 그레이스에게 넘김)
-- 본인 발언·기록 인용: "That, as we enjoy great advantages from the inventions of others, we should be glad of an opportunity to serve others by any invention of ours; and this we should do freely and generously." (우리가 남의 발명에서 큰 이익을 누리듯, 우리의 발명으로 남을 도울 기회를 기뻐해야 하며, 이를 아낌없이 너그럽게 해야 한다.) / 도용에 대해: "which I never contested, as having no desire of profiting by patents myself, and hating disputes" — 자서전. ("hating disputes"를 포함한 뒷부분은 Gutenberg 텍스트의 해당 단락에 이어지는 문장이며, 앞부분은 원문을 대조했다.)
+- 본인 발언·기록 인용: "That, as we enjoy great advantages from the inventions of others, we should be glad of an opportunity to serve others by any invention of ours; and this we should do freely and generously." (우리가 남의 발명에서 큰 이익을 누리듯, 우리의 발명으로 남을 도울 기회를 기뻐해야 하며, 이를 아낌없이 너그럽게 해야 한다.) / 도용에 대해: "which I never contested, as having no desire of profiting by patents myself, and hating disputes" — 자서전. (두 인용 모두 원문 대조함.)
 - 결과물·피드백의 속도와 형태: 주조된 철판 난로라는 물건. 판매는 몇 년 단위.
 - 혼자/함께: 설계는 혼자, 제작은 그레이스
 - 출처와 신뢰도: 자서전 — 문서로 확인
@@ -425,13 +425,13 @@
 - 분야/대상: 군수 조달, 협상
 - 시기(나이): 1755년(49세)
 - 상황: 영국 브래독 장군이 버지니아에서 마차를 25대밖에 구하지 못해 원정을 포기하려 했다. 150대가 필요했다.
-- 실제로 한 행동: 펜실베이니아 농민들은 대부분 마차가 있다고 말했다. 장군이 곧바로 조달을 맡겼다. 지급 조건을 담은 광고문을 써서 인쇄해 랭커스터 등지에 붙였다. 마차 주인들이 손실 보상을 걱정하자 자기 재산으로 보증했다. 2주 안에 마차 150대와 짐말 259필을 모았다고 적었다.
+- 실제로 한 행동: 펜실베이니아 농민들은 대부분 마차가 있다고 말했다. 장군이 곧바로 조달을 맡겼다. 지급 조건을 담은 광고문을 써서 인쇄해 랭커스터 등지에 붙였다. 마차 주인들이 손실 보상을 걱정하자 자기 재산으로 보증했다. 마차가 모였고 장군은 비용 정산을 바로 해 주었다(정확한 조달 기간·수량은 이번에 원문으로 확인하지 못함). 이어서 보급품 수송도 맡아 자기 돈 1,000파운드 넘게 선지급했다.
 - 시킨 일인가, 자발적인가: 자발적 제안 후 위임받음
 - 요구된 것 이상으로 스스로 보탠 것: 개인 보증
-- 얼마나 오래/반복했나: 약 2주
-- 언제, 왜 멈추거나 그만뒀나: 원정군이 패배한 뒤 마차 손실 보상 청구가 그에게 몰려 약 2만 파운드 가까운 책임을 질 뻔했다. 셜리 장군이 위원을 임명해 지급하도록 해서 해결되었다(자서전). 수치는 이번에 원문 줄 단위로 대조하지 못함.
+- 얼마나 오래/반복했나: 미상(수주)
+- 언제, 왜 멈추거나 그만뒀나: 원정군이 패배한 뒤 마차 손실 보상 청구가 그에게 몰려 "near twenty thousand pound"(2만 파운드 가까이)의 책임을 질 뻔했다. 셜리 장군이 위원을 임명해 지급하도록 해서 해결되었다(자서전, 금액 원문 확인).
 - 본인 발언·기록 인용: 광고문 "Whereas, one hundred and fifty waggons, with four horses to each waggon, and fifteen hundred saddle or pack horses, are wanted for the service of his majesty's forces..." — 자서전 수록
-- 결과물·피드백의 속도와 형태: 2주 안에 마차가 모였다.
+- 결과물·피드백의 속도와 형태: 몇 주 안에 마차가 모였다(정확한 일수 미확인).
 - 혼자/함께: 아들 윌리엄 등과 함께
 - 출처와 신뢰도: 자서전 — 문서로 확인(광고문 원문 대조함. 결과 수치는 본인 서술)
 
