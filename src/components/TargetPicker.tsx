@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { RATE_SECONDS, SCALE_LABELS, TARGET_COUNT, TARGET_LIST } from "@/lib/targets";
+import { RATE_SECONDS, SCALE_LABELS, TARGET_COUNT, TARGET_INSTRUCTION, TARGET_LIST } from "@/lib/targets";
 import type { Target, TargetSelection } from "@/lib/types";
 
 // index.html의 "10초 안에 대상을 평가하고 제거해서 좁히는 방식"만 가져왔다.
-// 15개를 10초씩 평가 → 5점 이상만 남김 → 덜 끌리는 것을 지워서 좁힘.
+// 대상 목록을 10초씩 평가 → 5점 이상만 남김 → 덜 끌리는 것을 지워서 좁힘.
 // 4개 이하여도 더 지울 수 있다(확실히 더 끌리는 게 있으면 1개까지).
 
 type Step = "intro" | "rating" | "eliminate" | "candidates";
@@ -151,7 +151,7 @@ export default function TargetPicker({
         <div className="intro-hero">
           <div className="intro-title">경험을 떠올리기 전에 어떤 대상에 끌리는지 먼저 조사할게요.</div>
           <div className="q-sub" style={{ marginTop: 0 }}>
-            당신은 엄청난 부자라고 생각해보세요. 돈이 더 이상 문제가 안될 때, 다음 대상을 다루는 일을 하게 되면 어떨지 골라주세요.
+            당신은 엄청난 부자라고 생각해보세요. 돈이 더 이상 문제가 안될 때, 다음 대상을 다루는 일을 하게 되면 어떨지 골라주세요. {TARGET_INSTRUCTION}
           </div>
           <div className="q-note" style={{ marginTop: 10 }}>
             대상마다 10초 안에 고르면 돼요. 먼저 한 번 연습해볼게요.
