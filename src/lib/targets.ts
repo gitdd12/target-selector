@@ -27,7 +27,7 @@ export const TARGET_LIST: Target[] = [
   { id: 15, category: "기호", name: "영상" },
   { id: 16, category: "물질", name: "공예 (목공, 바느질, 가죽, 도자기, 금속)" },
   { id: 17, category: "기호", name: "이야기, 세계관 (소설, 웹툰, 게임 설정, 떡밥)" },
-  { id: 18, category: "기호", name: "사회 (역사, 정치, 법, 제도)" },
+  { id: 18, category: "기호", name: "정치, 사회 (역사, 법, 제도)" },
   { id: 19, category: "기호", name: "경제, 시장 (주식, 가격, 돈의 흐름)" },
 ];
 
