@@ -6,7 +6,7 @@ import type { Target } from "./types";
 //  2. 누구나 좋아하는 것이 아니다. ("돈"은 누구나 좋아해서 뺐다.)
 //  3. 성향 조각으로 다 설명되지 않는다. (숫자·기록은 질서·경쟁심으로 일부만 설명돼서 남겼다.)
 // 바꾼 것: 재료 → 음식 / 공예로 나눔, "개념, 전략, 규칙" → 자연의 원리 / 사회로 바꿈,
-//          "데이터, 숫자" → "숫자, 기록", 이야기·세계관과 투자·장사를 더함.
+//          "데이터, 숫자" → "숫자, 기록, 표 (엑셀, 그래프)", 이야기·세계관과 투자·장사를 더함.
 export const TARGET_LIST: Target[] = [
   { id: 1, category: "물질", name: "신체 (움직임, 자세, 체력, 건강)" },
   { id: 2, category: "물질", name: "음식 (요리, 맛, 식재료)" },
@@ -16,7 +16,7 @@ export const TARGET_LIST: Target[] = [
   { id: 6, category: "물질", name: "생물 (식물, 동물)" },
   { id: 7, category: "사람", name: "사람, 관계" },
   { id: 8, category: "기호", name: "글, 문서" },
-  { id: 9, category: "기호", name: "숫자, 기록 (통계, 순위표, 가계부, 그래프)" },
+  { id: 9, category: "기호", name: "숫자, 기록, 표 (엑셀, 그래프)" },
   { id: 10, category: "기호", name: "코드" },
   { id: 11, category: "기호", name: "수식" },
   { id: 12, category: "기호", name: "자연의 원리 (물리, 화학, 우주)" },
