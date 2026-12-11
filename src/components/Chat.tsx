@@ -131,6 +131,16 @@ export default function Chat({
             질문 {session.windowIndex + 1} / {session.windowCount}
           </div>
         </div>
+        {session.cueCandidates && session.cueCandidates.length > 0 && (
+          <details className="targets-bar cands-bar" open={session.currentWindow === "exp1"}>
+            <summary>검사로 본 나의 코어 후보</summary>
+            <ol>
+              {session.cueCandidates.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ol>
+          </details>
+        )}
         {session.targets && (
           <div className="targets-bar">
             <div className="lbl">내가 고른 대상</div>

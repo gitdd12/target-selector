@@ -10,6 +10,10 @@ export const MODELS = {
   // 직업 목록: 검색 문장 만들기·업무 판정·근거 재확인·근거 번역(docs/직업추천_재설계 2단계, 판정은 Opus)
   jobs: process.env.MODEL_JOBS ?? OPUS,
   celeb: process.env.MODEL_CELEB ?? SONNET,
+  // 검사 1부 성향 점수 → 코어 후보(코어후보_지시문_v0.md). 정확도 우선이라 Opus
+  deriver: process.env.MODEL_DERIVER ?? OPUS,
+  // 인터뷰 코어와 성향 후보가 같은지 비교(1차 검증 기록용, 질문흐름 v0.35)
+  compare: process.env.MODEL_COMPARE ?? SONNET,
 };
 
 export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
@@ -22,6 +26,8 @@ export const EFFORT: Record<keyof typeof MODELS, Effort> = {
   writer: "high",
   jobs: "low", // 업무 판정은 문장 수가 많아(사람당 약 1,300~2,300문장) 생각을 짧게 한다
   celeb: "high",
+  deriver: "high",
+  compare: "medium",
 };
 
 // 베타 참가자 수 상한(운영자가 결과지를 직접 검토하는 인력의 한계). 환경변수 MAX_SESSIONS로 바꾼다.
@@ -49,7 +55,7 @@ export const LIMITS = {
 };
 
 // 동의 안내문 버전. 문구를 바꾸면 올린다(누가 어느 버전에 동의했는지 기록됨).
-export const CONSENT_VERSION = "2026-09-19";
+export const CONSENT_VERSION = "2026-12-11"; // 검사 응답 저장·결과 바로 보기(에브리타임 출시 흐름)
 
 // 업무 문장 검색용 임베딩. 업무 임베딩(data/onet31/task_emb_e5.f16)을 만든 모델과 반드시 같아야 한다.
 // 모델을 바꾸면 업무 임베딩도 다시 만들어야 한다(data/onet31/README.md 참고).

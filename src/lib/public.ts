@@ -1,4 +1,5 @@
-import type { ChatMessage, Phase, Session, Target, WindowKind } from "./types";
+import type { ChatMessage, Phase, ResultFeedback, Session, Target, WindowKind } from "./types";
+import { publicTrait, type PublicTrait } from "./traits";
 import { WINDOW_ORDER, isExpWindow } from "./types";
 
 // 화면에 내려보내는 세션 모습. 분석 기록·결과지 초안·유명인 사례는 참가자에게 절대 내려보내지 않는다
@@ -18,6 +19,14 @@ export interface PublicSession {
   targets: Target[] | null;
   emailSubmitted: boolean;
   situation: Session["situation"] | null; // 인터뷰 끝 팝업에서 고른 현재 상태(아직 안 골랐으면 null)
+  // ── 검사(v0.35) ──
+  trait: PublicTrait | null; // 요약판에 보여줄 것(후보가 다 만들어진 뒤에만)
+  candidatesPending: boolean; // 검사는 냈고 후보를 만드는 중
+  candidatesError: boolean; // 후보 만들기가 실패함(다시 시도 버튼)
+  traitPath: Session["traitPath"] | null;
+  cueCandidates: string[] | null; // 인터뷰 화면 위에 띄우는 코어 후보 문장(경험 창에서만)
+  resultReady: boolean; // 결과지가 다 만들어져 /r/{id}에서 볼 수 있음
+  feedback: ResultFeedback | null;
 }
 
 export function toPublic(s: Session): PublicSession {
@@ -40,5 +49,12 @@ export function toPublic(s: Session): PublicSession {
     targets: s.targets && showTargets ? s.targets.survivors : null,
     emailSubmitted: s.emailSubmitted,
     situation: s.situation ?? null,
+    trait: publicTrait(s),
+    candidatesPending: Boolean(s.trait && !s.traitCandidates && !s.traitCandidatesError),
+    candidatesError: Boolean(s.trait && !s.traitCandidates && s.traitCandidatesError),
+    traitPath: s.traitPath ?? null,
+    cueCandidates: s.traitCandidates && showTargets ? s.traitCandidates.candidates.map((c) => c.core) : null,
+    resultReady: s.phase === "complete" && Boolean(s.report) && Boolean(s.published),
+    feedback: s.feedback ?? null,
   };
 }

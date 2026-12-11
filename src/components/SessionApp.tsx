@@ -8,6 +8,7 @@ import Chat from "./Chat";
 import Complete from "./Complete";
 import SituationPicker from "./SituationPicker";
 import TargetPicker from "./TargetPicker";
+import { ChoiceScreen, QuizGate, ResultWait, SummaryView } from "./TraitScreens";
 
 
 async function api(path: string, init?: RequestInit) {
@@ -33,6 +34,43 @@ export default function SessionApp({ id }: { id: string }) {
       .then(setS)
       .catch((e) => (e.code === "not_found" ? setMissing(true) : setError(e.message)));
   }, [base]);
+
+  // 기다리는 동안 몇 초마다 다시 읽는다: 코어 후보를 만드는 중(검사 직후) / 결과지를 만드는 중(인터뷰 뒤)
+  const waitingCandidates = Boolean(s && (s.phase === "choice" || s.phase === "summary") && s.candidatesPending);
+  const waitingResult = Boolean(s && s.traitPath && s.situation && (s.phase === "finalizing" || (s.phase === "complete" && !s.resultReady)));
+  useEffect(() => {
+    if (!waitingCandidates && !waitingResult) return;
+    const t = setInterval(
+      () => {
+        api(base)
+          .then(setS)
+          .catch(() => {});
+      },
+      waitingCandidates ? 3000 : 8000,
+    );
+    return () => clearInterval(t);
+  }, [waitingCandidates, waitingResult, base]);
+
+  const choosePath = useCallback(
+    async (choice: "results" | "interview") => {
+      setError("");
+      try {
+        setS(await api(`${base}/path`, { method: "POST", body: JSON.stringify({ choice }) }));
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "잠시 문제가 생겼어요.");
+      }
+    },
+    [base],
+  );
+
+  async function retryDerive() {
+    setError("");
+    try {
+      setS(await api(`${base}/derive`, { method: "POST" }));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "잠시 문제가 생겼어요.");
+    }
+  }
 
   // 창이 끝나면 자동으로: 기록 정리 → 새 창. (앞 창의 대화는 새 창으로 넘어가지 않는다)
   // 결과지 단계는 situation 라우트가 응답한 뒤 서버가 뒤에서 끝까지 이어간다(runFinalize) —
@@ -155,6 +193,10 @@ export default function SessionApp({ id }: { id: string }) {
     );
   }
 
+  if (s.phase === "quiz") return <QuizGate id={s.id} />;
+  if (s.phase === "choice") return <ChoiceScreen s={s} onChoose={choosePath} onRetry={retryDerive} error={error} />;
+  if (s.phase === "summary")
+    return <SummaryView s={s} onInterview={() => choosePath("interview")} onRetry={retryDerive} error={error} />;
   if (s.phase === "targets") return <TargetPicker onDone={submitTargets} busy={busy} error={error} />;
 
   if (s.phase === "interview") {
@@ -170,6 +212,19 @@ export default function SessionApp({ id }: { id: string }) {
         error={error}
       />
     );
+  }
+
+  // v0.35(검사부터 시작한 세션): 현재 상태를 고르면 결과지를 바로 만들어 보여준다(운영자 검토·이메일 없음)
+  if (s.traitPath) {
+    if (s.phase === "finalizing" && !s.situation) {
+      return (
+        <>
+          <ResultWait id={s.id} ready={false} />
+          <SituationPicker onPick={submitSituation} busy={busy} error={error} />
+        </>
+      );
+    }
+    return <ResultWait id={s.id} ready={s.resultReady} />;
   }
 
   // 인터뷰가 끝난 뒤: 이메일을 받는 동안 결과지 초안은 뒤에서 조용히 만들어진다(참가자에게는 안 보임).

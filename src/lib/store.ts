@@ -221,7 +221,7 @@ export function newSession(profile: Session["profile"] = {}): Session {
     consent: { at: now, version: CONSENT_VERSION },
     specVersions: specVersions(),
     models: { ...MODELS },
-    phase: "targets",
+    phase: "quiz", // v0.35: 검사부터(예전 흐름은 "targets")
     currentWindow: "exp1",
     profile,
     windows: Object.fromEntries(WINDOW_ORDER.map((k) => [k, emptyWindow(k)])) as Session["windows"],

@@ -10,7 +10,7 @@ import {
   judgeSystem,
   judgeUser,
   CLOSING_HINT,
-  OPENING,
+  openingFor,
   recorderSystem,
   recorderUser,
   writerSystem,
@@ -21,6 +21,7 @@ import {
   ExperienceFieldsSchema,
   FinalJudgmentSchema,
   ReportSchema,
+  TraitCompareSchema,
   ValuesFieldsSchema,
   WINDOW_ORDER,
   EXP_WINDOWS,
@@ -50,7 +51,7 @@ export function startWindow(s: Session, kind: WindowKind) {
   s.windows[kind] = {
     kind,
     status: "active",
-    messages: [{ role: "assistant", content: OPENING[kind], at: now() }],
+    messages: [{ role: "assistant", content: openingFor(s, kind), at: now() }],
     recorded: false,
   };
   logEvent(s, "window_start", kind);
@@ -211,6 +212,31 @@ function emptyJudgment(s: Session): boolean {
   return !f.hold_summary.trim() || (confirmedRecord && f.unresolved.length === 0);
 }
 
+/** 인터뷰 코어와 성향 후보를 비교해 기록한다(1차 검증, 질문흐름 v0.35 interview_vs_trait). 참가자에게는 안 보이고,
+ * 실패해도 결과지 만들기를 막지 않는다. 판정(judge)에는 후보를 보여주지 않는다 — 판정이 후보 쪽으로 끌리지 않게. */
+async function compareWithTrait(s: Session) {
+  if (!s.traitCandidates || !s.final || s.final.cores.length === 0) return;
+  const cands = s.traitCandidates.candidates.map((c, i) => `${i}. ${c.core} (가까운 대안: ${c.instead_of})`).join("\n");
+  const cores = s.final.cores.map((c, i) => `${i}. ${c.behavior.action} / ${c.behavior.shape}`).join("\n");
+  try {
+    s.traitCompare = await callJson(
+      "compare",
+      TraitCompareSchema,
+      [
+        cached(
+          "당신은 두 가지 행동 설명 목록을 비교합니다. 하나는 성격 검사 점수만으로 만든 코어 후보이고, 다른 하나는 실제 경험 인터뷰로 확정한 코어입니다. 인터뷰 코어마다 가장 가까운 후보를 하나 고르고, 같은 행동이면 같음, 방향은 같지만 동작이나 다루는 것의 모양이 다르면 일부, 닮지 않았으면 다름으로 적습니다. 말이 비슷한지가 아니라 실제로 하는 행동이 같은지로 봅니다. 아무 후보와도 닮지 않았으면 candidate를 -1로 둡니다.",
+        ),
+      ],
+      `## 성향 후보\n${cands}\n\n## 인터뷰 코어\n${cores}`,
+      s,
+      4000,
+    );
+    logEvent(s, "trait_compared", s.traitCompare.pairs.map((p) => `${p.core}↔${p.candidate}:${p.result}`).join(", "));
+  } catch (e) {
+    logEvent(s, "trait_compare_failed", e instanceof Error ? e.message.slice(0, 120) : "unknown");
+  }
+}
+
 /**
  * 결과지 초안 단계를 한 걸음씩 진행한다: 코어 판정 → 직업 목록 → 결과지 작성 → 유명인 사례 초안.
  * 직업 목록은 결과지의 "직접 해 보기"(아직 확인 안 된 대상)에 쓰여서 결과지 작성보다 먼저 만든다.
@@ -234,6 +260,7 @@ export async function finalizeStep(s: Session, deadline = Date.now() + 240_000) 
         );
         if (emptyJudgment(s)) logEvent(s, "judge_empty_remaining", "검토 시 코어 판정을 직접 확인할 것");
       }
+      await compareWithTrait(s);
       s.finalizeStep = "jobs";
       logEvent(
         s,
@@ -272,6 +299,12 @@ export async function finalizeStep(s: Session, deadline = Date.now() + 240_000) 
       }
       s.finalizeStep = "done";
       s.phase = "complete";
+      // v0.35: 검사부터 시작한 세션은 결과를 운영자 검토 없이 바로 보여준다("시험판" 표시). 인물 사례는 승인 전엔 안 보인다.
+      if (s.trait && !s.published) {
+        s.published = true;
+        s.publishedAt = now();
+        logEvent(s, "auto_published");
+      }
       break;
     }
     default:

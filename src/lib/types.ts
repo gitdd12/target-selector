@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { CoreCandidates, TraitResult } from "./traits";
 
 // 직업 검색용 대상 18개(docs/직업추천_재설계 1-1, 2026-10-02에 "몸·건강"을 "신체"에 합쳐 19→18 —
 // 두 칸의 경계가 실제 태깅에서 반복적으로 애매했음, docs/직업매칭_본질기반_재설계_2026-09-30.md §31).
@@ -413,8 +414,31 @@ export interface JobWork {
   both?: string[]; // 두 코어 모두에 걸린 직업 코드
 }
 
-// finalizing: 인터뷰 끝, 이메일을 받으며 결과지 초안을 만드는 중 / complete: 초안 생성까지 끝남
-export type Phase = "targets" | "interview" | "finalizing" | "complete";
+// (v0.35 흐름) quiz: 검사(1부 성향 + 2부 대상)를 하는 중 / choice: 검사를 마치고 [결과 보기]·[인터뷰] 중 고르는 중 /
+// summary: 요약판(성향 코어 후보·환경·대상)을 보는 중 / interview / finalizing: 결과지를 만드는 중 / complete: 결과지 완성
+// targets는 예전 흐름(10초 대상 고르기)이다. 예전 세션 호환용으로 남긴다.
+export type Phase = "quiz" | "choice" | "summary" | "targets" | "interview" | "finalizing" | "complete";
+
+// 최종 결과 화면의 피드백(선택): 일치 점수(동그라미 7개, 참고용)와 "결과에 빠진 게 있나요?"
+export interface ResultFeedback {
+  agreement?: number; // 1~7
+  missing?: string;
+  at: string;
+}
+
+// 인터뷰 코어와 성향 후보 비교(1차 검증 기록, 질문흐름 v0.35 interview_vs_trait). 참가자에게는 안 보인다.
+export const TraitCompareSchema = z.object({
+  pairs: z.array(
+    z.object({
+      core: z.number().int().describe("final.cores 순번(0부터)"),
+      candidate: z.number().int().describe("성향 후보 순번(0부터). 가장 가까운 것. 아무것도 안 닮았으면 -1"),
+      result: z.enum(["같음", "일부", "다름"]),
+      reasoning: z.string(),
+    }),
+  ),
+  note: z.string().describe("전체 한 줄 메모"),
+});
+export type TraitCompare = z.infer<typeof TraitCompareSchema>;
 
 export interface Session {
   id: string;
@@ -431,6 +455,15 @@ export interface Session {
   // 인터뷰 시작 전 입력(선택). 유명인 사례의 시대·분야를 맞추는 데만 쓴다.
   profile: { ageBand?: string };
   targets?: TargetSelection;
+  // ── 검사(질문흐름 v0.35) ──
+  trait?: TraitResult;
+  // 성향 점수로 만든 코어 후보(지시문 출력 그대로 + 지시문 버전). 요약판과 인터뷰 단서로 쓴다
+  traitCandidates?: CoreCandidates & { promptVersion: string; at: string };
+  traitCandidatesError?: string; // 후보 만들기가 실패했을 때(화면은 다시 시도 버튼을 보여준다)
+  // 인터뷰 전에 요약판을 봤는지(results_first) 바로 인터뷰로 갔는지(interview_first). 1차 검증에서 경로별로 나눠 본다
+  traitPath?: "results_first" | "interview_first";
+  traitCompare?: TraitCompare;
+  feedback?: ResultFeedback;
   windows: Record<WindowKind, WindowState>;
   records: {
     exp1?: ExperienceFields;

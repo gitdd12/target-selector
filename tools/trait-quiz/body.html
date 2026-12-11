@@ -71,6 +71,11 @@
     <div class="chips" id="echips"></div>
     <div class="nav"><button class="btn" id="eundo" type="button">되돌리기</button><button class="btn main" id="enext" type="button">다음으로</button></div>
   </section>
+  <section class="card" id="send" hidden aria-live="polite">
+    <div class="num">다 했어요</div>
+    <p class="q" id="sendmsg">답을 보내는 중이에요…</p>
+    <div class="nav"><button class="btn main" id="resend" type="button" hidden>다시 보내기</button></div>
+  </section>
   <section class="res" id="res" hidden>
     <h2>결과</h2>
     <p class="note">축마다 −5(왼쪽 끝)에서 +5(오른쪽 끝) 사이예요. 0은 "반반이다" 수준이에요. 아직 시험판이라 다른 사람들과 비교한 위치가 아니라 내 답의 평균을 옮긴 참고값이에요.</p>
@@ -95,10 +100,19 @@ const SHORT=["전혀","거의 아님","아닐 때가 더 많음","반반","그�
 const DSZ=[40,33,26,18,26,33,40],DCL=["n","n","n","m","y","y","y"];
 const dots=(v,attr,labs)=>DSZ.map((s,k)=>`<button type="button" class="dotb" ${attr}="${k+1}" aria-label="${k+1}점 ${labs[k]}" aria-pressed="${v===k+1}"><span class="dot ${DCL[k]}${v===k+1?" sel":""}" style="width:${s}px"></span></button>`).join("");
 const GROUPS=[["빅5 바닥",["A1","A2","A11","A4","A5","A6","A7","A8","A9","A10"]],["동기",["B1","B2"]],["호기심과 불확실성",["C1","C3"]],["일과 관련된 특성",["D1","D4","D2","D3"]]];
-const KEY="trait52-"+VER;
+const KEY="trait52-"+VER+(typeof SERVICE!=="undefined"&&SERVICE.sid?"-"+SERVICE.sid:"");
 const N=ITEMS.length;
 let st={a:{},v:{},av:{},cur:0,o:{},ot:{},oc:0,el:[],ed:0};
 const $=id=>document.getElementById(id);
+// 서비스 판(public/quiz.html)에서만 SERVICE가 있다: 다 마치면 결과 화면 대신 서버로 보내고 세션 화면으로 돌아간다.
+const SV=typeof SERVICE!=="undefined"?SERVICE:null;
+if(SV){if(!SV.test)document.querySelector(".tabs").hidden=true;for(const h of document.querySelectorAll(".sheet .hint"))h.textContent="칸을 누르면 그 문항으로 가요. 답은 다 마치면 코어 찾기로 보내져요.";}
+async function svSend(){
+  const payload={version:VER,answers:st.a,versions:st.av,objects:st.o,objectTimeout:st.ot,eliminated:st.el,kept:eLeft().map(o=>o[0])};
+  for(const s of ["intro","wrap","objc","elim","res"])$(s).hidden=true;
+  $("send").hidden=false;$("resend").hidden=true;$("sendmsg").textContent="답을 보내는 중이에요…";window.scrollTo(0,0);
+  try{await SV.submit(payload)}catch(e){$("sendmsg").textContent=(e&&e.message)||"보내지 못했어요. 다시 시도해 주세요.";$("resend").hidden=false}
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 function load(d){
   if(d&&d.a)st=d;else{try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.a)st=s}catch(e){}}
@@ -146,6 +160,7 @@ function results(){
   if(left&&!st.test){oStop();ophase=false;$("intro").hidden=true;$("wrap").hidden=false;$("objc").hidden=true;$("elim").hidden=true;$("res").hidden=true;$("msg").textContent="아직 "+left+"문항이 남았어요. 빈 동그라미를 눌러 마저 답해 주세요.";st.cur=ITEMS.findIndex(it=>!st.a[it[0]]);show();return}
   if(oNext()>=0){oBegin();return}
   if(!st.ed){eBegin();return}
+  if(SV){svSend();return}
   const r=scores();
   $("bars").innerHTML=GROUPS.map(([g,axs])=>`<p class="grp">${g}</p>`+axs.map(ax=>{
     const o=r[ax];if(!o)return"";
@@ -176,6 +191,7 @@ $("reset").addEventListener("click",()=>{
   $("reset").dataset.armed="1";$("reset").textContent="정말 지울까요? 한 번 더";
   setTimeout(()=>{delete $("reset").dataset.armed;$("reset").textContent="처음부터"},3000);
 });
+$("resend").addEventListener("click",()=>svSend());
 $("copy").addEventListener("click",async()=>{
   try{await navigator.clipboard.writeText($("out").value);$("cmsg").textContent="복사했어요."}
   catch(e){$("out").select();$("cmsg").textContent="자동 복사가 안 돼요. 칸 안을 길게 눌러 전체 선택 후 복사해 주세요."}

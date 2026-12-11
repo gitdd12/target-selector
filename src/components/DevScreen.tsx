@@ -70,6 +70,15 @@ function makeSession(state: ChatState, extra: ChatMessage[]): PublicSession {
     targets: values ? null : [{ id: 2, category: "물질", name: "재료 (음식, 나무, 천, 흙, 금속)" }, { id: 8, category: "기호", name: "글, 문서" }],
     emailSubmitted: false,
     situation: null,
+    trait: null,
+    candidatesPending: false,
+    candidatesError: false,
+    traitPath: values ? null : "interview_first",
+    cueCandidates: values
+      ? null
+      : ["왜 그런지 원인을 끝까지 알아낸 뒤, 제대로 돌아가게 고친다", "흩어진 것을 기준을 세워 나누고 목록으로 만든다"],
+    resultReady: false,
+    feedback: null,
   };
 }
 

@@ -66,11 +66,16 @@ export default function ResultView({ session, contact, preview = false }: { sess
           <section className={styles.hero}>
             <h1 className={styles.pageTitle}>당신의 결과지</h1>
             <div className={styles.slots}>
-              <div className={`${styles.slot} ${styles.slotValues}`}>
-                <span className={styles.slotLabel}>가치관</span>
-                <span className={styles.slotValue}>{values.short || values.summary || "—"}</span>
-              </div>
-              <span className={styles.times}>×</span>
+              {/* v0.35부터 가치관 질문을 뺐다. 가치관이 비어 있으면 칸을 그리지 않는다(예전 결과지는 "—"가 보였다) */}
+              {(values.short || values.summary || !session.trait) && (
+                <>
+                  <div className={`${styles.slot} ${styles.slotValues}`}>
+                    <span className={styles.slotLabel}>가치관</span>
+                    <span className={styles.slotValue}>{values.short || values.summary || "—"}</span>
+                  </div>
+                  <span className={styles.times}>×</span>
+                </>
+              )}
               <div className={`${styles.slot} ${styles.slotDark}`}>
                 <span className={styles.slotLabel}>코어</span>
                 {multi ? (

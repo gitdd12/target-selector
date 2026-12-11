@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ResultView from "@/components/ResultView";
+import FeedbackBox from "@/components/FeedbackBox";
 import { env } from "@/lib/env";
 import { isReviewer } from "@/lib/reviewAuth";
 import { getStore, isValidId } from "@/lib/store";
@@ -27,7 +28,20 @@ export default async function ResultPage({ params, searchParams }: { params: Pro
   return (
     <>
       <style>{`.stage{max-width:620px}`}</style>
+      {s.trait && (
+        <div className="app" style={{ paddingBottom: 0 }}>
+          <span className="beta-badge">시험판</span>
+          <div className="q-note" style={{ marginTop: 8 }}>
+            아직 다듬는 중인 결과예요. 참고용으로 봐 주세요.
+          </div>
+        </div>
+      )}
       <ResultView session={s} contact={env("CONTACT_EMAIL")} preview={preview && !s.published} />
+      {s.trait && s.phase === "complete" && (
+        <div className="app">
+          <FeedbackBox id={s.id} initial={s.feedback ?? null} />
+        </div>
+      )}
     </>
   );
 }

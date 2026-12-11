@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
     "/api/**/*": [
       "./specs/**/*",
       "./data/**/*",
+      // 검사 1부 → 코어 후보: 지시문과 축 정의를 실행 중에 문서에서 읽는다(src/lib/traits.ts)
+      "./docs/성격조각_연구/코어후보_지시문_v0.md",
+      "./docs/성격조각_연구/1층_성향_뼈대.md",
       "./node_modules/onnxruntime-node/package.json",
       "./node_modules/onnxruntime-node/dist/**/*",
       "./node_modules/onnxruntime-node/bin/napi-v6/linux/x64/**/*",

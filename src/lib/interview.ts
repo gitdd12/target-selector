@@ -4,6 +4,7 @@ import { z } from "zod";
 import { LIMITS, MODELS } from "./config";
 import { addUsage, anthropic, cached, LlmRefusal, plain } from "./llm";
 import { interviewerStatus, interviewerSystem } from "./prompts";
+import { interviewerCandidates } from "./traits";
 import {
   COVERAGE_KEYS,
   COVERAGE_LABEL,
@@ -37,7 +38,13 @@ const BaseShape = {
       "none: 계속 / no_experience: 경험 2 창에서 서로 다른 회상 경로를 두 번 시도했는데도 경험이 없음, 또는 경험 3 창에서 더 떠오르는 게 없음 / user_stopped: 사용자가 그만하고 싶어 함 / misuse: 인터뷰와 무관한 요청이나 의미 없는 입력이 반복돼 중단",
     ),
 };
-const ExpTurnSchema = z.object({ coverage: CoverageSchema, ...BaseShape });
+const ExpTurnSchema = z.object({
+  coverage: CoverageSchema,
+  ...BaseShape,
+  discriminating: z
+    .string()
+    .describe("이번 reply가 코어 후보 둘을 가르는 질문이면 어느 두 후보인지(예: \"1과 2\"), 아니면 빈 문자열"),
+});
 const ValuesTurnSchema = z.object(BaseShape);
 
 // 예전 코어 이름(여섯 단어). v0.31부터 어디에도 쓰지 않지만, 인터뷰 중 이런 식의 유형 해석이 새어 나가는지 계속 검사한다.
@@ -129,6 +136,7 @@ export async function interviewTurn(s: Session, kind: WindowKind): Promise<TurnR
             targets: s.targets,
             coverage: w.coverage,
             retryNote,
+            candidates: interviewerCandidates(s),
           }),
         ),
       ],
@@ -157,6 +165,10 @@ export async function interviewTurn(s: Session, kind: WindowKind): Promise<TurnR
       continue;
     }
     const coverage = "coverage" in parsed ? (parsed.coverage as TurnResult["coverage"]) : undefined;
+    // 가르는 질문을 했는지 기록한다(질문흐름 v0.35 discriminating_question, 운영자 검토·1차 검증용)
+    if ("discriminating" in parsed && parsed.discriminating.trim()) {
+      s.log.push({ at: new Date().toISOString(), event: "discriminating_question", detail: `${kind}: ${parsed.discriminating.trim().slice(0, 40)}` });
+    }
 
     const cleanedReply = cleanReply(parsed.reply);
     const cleanedRestate = cleanReply(parsed.restatement);
