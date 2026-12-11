@@ -1,0 +1,262 @@
+{
+ "1": {
+  "id": "A1-3",
+  "axis": "A1",
+  "reverse": false
+ },
+ "2": {
+  "id": "A5-3",
+  "axis": "A5",
+  "reverse": true
+ },
+ "3": {
+  "id": "B2-3",
+  "axis": "B2",
+  "reverse": false
+ },
+ "4": {
+  "id": "D3-3",
+  "axis": "D3",
+  "reverse": false
+ },
+ "5": {
+  "id": "B1-3",
+  "axis": "B1",
+  "reverse": true
+ },
+ "6": {
+  "id": "D1-2",
+  "axis": "D1",
+  "reverse": false
+ },
+ "7": {
+  "id": "A8-3",
+  "axis": "A8",
+  "reverse": true
+ },
+ "8": {
+  "id": "A9-1",
+  "axis": "A9",
+  "reverse": false
+ },
+ "9": {
+  "id": "A2-2",
+  "axis": "A2",
+  "reverse": false
+ },
+ "10": {
+  "id": "C1-1",
+  "axis": "C1",
+  "reverse": false
+ },
+ "11": {
+  "id": "A6-1",
+  "axis": "A6",
+  "reverse": true
+ },
+ "12": {
+  "id": "D2-3",
+  "axis": "D2",
+  "reverse": false
+ },
+ "13": {
+  "id": "A7-1",
+  "axis": "A7",
+  "reverse": true
+ },
+ "14": {
+  "id": "D4-1",
+  "axis": "D4",
+  "reverse": false
+ },
+ "15": {
+  "id": "C3-1",
+  "axis": "C3",
+  "reverse": true
+ },
+ "16": {
+  "id": "A4-1",
+  "axis": "A4",
+  "reverse": false
+ },
+ "17": {
+  "id": "A10-3",
+  "axis": "A10",
+  "reverse": false
+ },
+ "18": {
+  "id": "B1-1",
+  "axis": "B1",
+  "reverse": false
+ },
+ "19": {
+  "id": "A1-2",
+  "axis": "A1",
+  "reverse": false
+ },
+ "20": {
+  "id": "A5-2",
+  "axis": "A5",
+  "reverse": false
+ },
+ "21": {
+  "id": "D1-3",
+  "axis": "D1",
+  "reverse": false
+ },
+ "22": {
+  "id": "A8-1",
+  "axis": "A8",
+  "reverse": false
+ },
+ "23": {
+  "id": "B2-1",
+  "axis": "B2",
+  "reverse": false
+ },
+ "24": {
+  "id": "A2-1",
+  "axis": "A2",
+  "reverse": true
+ },
+ "25": {
+  "id": "C1-3",
+  "axis": "C1",
+  "reverse": true
+ },
+ "26": {
+  "id": "A11-3",
+  "axis": "A11",
+  "reverse": false
+ },
+ "27": {
+  "id": "D3-2",
+  "axis": "D3",
+  "reverse": false
+ },
+ "28": {
+  "id": "A4-3",
+  "axis": "A4",
+  "reverse": true
+ },
+ "29": {
+  "id": "A9-3",
+  "axis": "A9",
+  "reverse": false
+ },
+ "30": {
+  "id": "C3-3",
+  "axis": "C3",
+  "reverse": false
+ },
+ "31": {
+  "id": "A6-3",
+  "axis": "A6",
+  "reverse": false
+ },
+ "32": {
+  "id": "A10-1",
+  "axis": "A10",
+  "reverse": true
+ },
+ "33": {
+  "id": "A7-3",
+  "axis": "A7",
+  "reverse": false
+ },
+ "34": {
+  "id": "D2-1",
+  "axis": "D2",
+  "reverse": false
+ },
+ "35": {
+  "id": "A5-1",
+  "axis": "A5",
+  "reverse": false
+ },
+ "36": {
+  "id": "A8-2",
+  "axis": "A8",
+  "reverse": false
+ },
+ "37": {
+  "id": "A2-3",
+  "axis": "A2",
+  "reverse": false
+ },
+ "38": {
+  "id": "B1-2",
+  "axis": "B1",
+  "reverse": false
+ },
+ "39": {
+  "id": "A11-1",
+  "axis": "A11",
+  "reverse": false
+ },
+ "40": {
+  "id": "D4-2",
+  "axis": "D4",
+  "reverse": false
+ },
+ "41": {
+  "id": "A1-1",
+  "axis": "A1",
+  "reverse": false
+ },
+ "42": {
+  "id": "A9-2",
+  "axis": "A9",
+  "reverse": true
+ },
+ "43": {
+  "id": "A4-2",
+  "axis": "A4",
+  "reverse": false
+ },
+ "44": {
+  "id": "C3-2",
+  "axis": "C3",
+  "reverse": false
+ },
+ "45": {
+  "id": "B2-2",
+  "axis": "B2",
+  "reverse": true
+ },
+ "46": {
+  "id": "A7-2",
+  "axis": "A7",
+  "reverse": false
+ },
+ "47": {
+  "id": "A10-2",
+  "axis": "A10",
+  "reverse": false
+ },
+ "48": {
+  "id": "D1-1",
+  "axis": "D1",
+  "reverse": false
+ },
+ "49": {
+  "id": "D3-1",
+  "axis": "D3",
+  "reverse": true
+ },
+ "50": {
+  "id": "C1-2",
+  "axis": "C1",
+  "reverse": false
+ },
+ "51": {
+  "id": "D2-2",
+  "axis": "D2",
+  "reverse": true
+ },
+ "52": {
+  "id": "A6-2",
+  "axis": "A6",
+  "reverse": false
+ }
+}
