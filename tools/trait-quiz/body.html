@@ -5,7 +5,7 @@
     <p class="kick">코어 찾기 · 진로 찾기 첫 단계</p>
     <p class="q">내가 어떤 일을 할 때 힘이 나는지 찾아서, 맞는 진로를 좁혀 주는 검사예요.</p>
     <ul class="ilist">
-      <li><b>1부 성향</b> 50문항: 평소의 나는 어떤 사람인지</li>
+      <li><b>1부 성향</b> 52문항: 평소의 나는 어떤 사람인지</li>
       <li><b>2부 끌리는 대상</b> 19개: 무엇을 다룰 때 끌리는지</li>
     </ul>
     <p class="time">⏱ 모두 합쳐 <b>약 10분</b> 걸려요. 중간에 멈춰도 이 기기에 저장돼서 이어서 할 수 있어요.</p>
@@ -14,7 +14,7 @@
   </section>
   <div class="wrap" id="wrap" hidden>
     <section class="sheet" aria-label="답안지">
-      <h2><span>답안지</span><span id="cnt">0 / 50</span></h2>
+      <h2><span>답안지</span><span id="cnt">0 / 52</span></h2>
       <div class="grid" id="grid"></div>
       <div class="bar"><i id="prog"></i></div>
       <p class="hint">칸을 누르면 그 문항으로 가요. 답은 이 기기에만 저장되고 어디로도 보내지지 않아요.</p>
@@ -94,7 +94,7 @@ const LABELS=["전혀 그렇지 않다","거의 그렇지 않다","그렇지 않
 const SHORT=["전혀","거의 아님","아닐 때가 더 많음","반반","그럴 때가 더 많음","거의 그렇다","항상"];
 const DSZ=[40,33,26,18,26,33,40],DCL=["n","n","n","m","y","y","y"];
 const dots=(v,attr,labs)=>DSZ.map((s,k)=>`<button type="button" class="dotb" ${attr}="${k+1}" aria-label="${k+1}점 ${labs[k]}" aria-pressed="${v===k+1}"><span class="dot ${DCL[k]}${v===k+1?" sel":""}" style="width:${s}px"></span></button>`).join("");
-const GROUPS=[["빅5 바닥",["A1","A2","A11","A4","A5","A6","A7","A8","A9","A10"]],["동기",["B1","B2"]],["호기심과 불확실성",["C1","C3"]],["일과 관련된 특성",["D1","D2","D3"]]];
+const GROUPS=[["빅5 바닥",["A1","A2","A11","A4","A5","A6","A7","A8","A9","A10"]],["동기",["B1","B2"]],["호기심과 불확실성",["C1","C3"]],["일과 관련된 특성",["D1","D4","D2","D3"]]];
 const KEY="trait52-"+VER;
 const N=ITEMS.length;
 let st={a:{},v:{},av:{},cur:0,o:{},ot:{},oc:0,el:[],ed:0};

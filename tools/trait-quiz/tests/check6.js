@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+process.argv[2]);await p.click('#begin');
-for(let i=0;i<50;i++){await p.keyboard.press(String(1+(i%7)));await p.waitForTimeout(190);}
+for(let i=0;i<52;i++){await p.keyboard.press(String(1+(i%7)));await p.waitForTimeout(190);}
 await p.click('#done');await p.waitForTimeout(500);
 console.log('page2: wrap visible',await p.isVisible('#wrap'),'tbar',await p.isVisible('#tbar'),'scrollY',await p.evaluate(()=>scrollY));
 await p.click('#popts .dotb[data-p="6"]');await p.waitForTimeout(11000);
