@@ -1,0 +1,271 @@
+<div class="band">
+  <h1>성향 조각 검사</h1>
+  <nav class="tabs" aria-label="테스트용 이동"><span class="tlab">테스트용 이동</span><button type="button" class="tab" id="tab1">1부 성향</button><button type="button" class="tab" id="tab2">2부 대상</button></nav>
+  <section class="card intro" id="intro">
+    <p class="kick">코어 찾기 · 진로 찾기 첫 단계</p>
+    <p class="q">내가 어떤 일을 할 때 힘이 나는지 찾아서, 맞는 진로를 좁혀 주는 검사예요.</p>
+    <ul class="ilist">
+      <li><b>1부 성향</b> 50문항: 평소의 나는 어떤 사람인지</li>
+      <li><b>2부 끌리는 대상</b> 19개: 무엇을 다룰 때 끌리는지</li>
+    </ul>
+    <p class="time">⏱ 모두 합쳐 <b>약 10분</b> 걸려요. 중간에 멈춰도 이 기기에 저장돼서 이어서 할 수 있어요.</p>
+    <p class="note">되고 싶은 모습이 아니라 지금의 나 그대로 답해 주세요. 문장이 와닿지 않으면 "다른 표현으로 보기"를 눌러 같은 질문을 다른 장면으로 볼 수 있어요. 두 부분을 다 마치면 결과가 한 번에 나와요.</p>
+    <div class="nav"><button class="btn main" id="begin" type="button">시작하기</button></div>
+  </section>
+  <div class="wrap" id="wrap" hidden>
+    <section class="sheet" aria-label="답안지">
+      <h2><span>답안지</span><span id="cnt">0 / 50</span></h2>
+      <div class="grid" id="grid"></div>
+      <div class="bar"><i id="prog"></i></div>
+      <p class="hint">칸을 누르면 그 문항으로 가요. 답은 이 기기에만 저장되고 어디로도 보내지지 않아요.</p>
+    </section>
+    <section class="card" id="qcard" aria-live="polite">
+      <p class="toast" id="toast" aria-live="polite"></p>
+      <div class="num" id="qnum">1번</div>
+      <p class="q" id="qtext"></p>
+      <button class="alt" id="alt" type="button">다른 표현으로 보기</button>
+      <p class="tip">확실하면 끝까지 눌러도 돼요. 가운데는 정말 반반일 때만요.</p>
+      <div class="dots" id="opts"></div>
+      <div class="dotlab"><span class="l">그렇지 않다</span><span class="m">반반</span><span class="r">그렇다</span></div>
+      <div class="nav">
+        <button class="btn" id="prev" type="button">이전</button>
+        <button class="btn" id="reset" type="button">처음부터</button>
+        <button class="btn main" id="done" type="button">결과 보기</button>
+      </div>
+      <p class="hint" id="msg">키보드 1~7로도 답할 수 있어요.</p>
+    </section>
+  </div>
+  <section class="card objc" id="objc" hidden aria-live="polite">
+    <div class="tbar" id="tbar" aria-hidden="true" hidden><i id="tfill"></i></div>
+    <div class="num" id="onum">2부 · 끌리는 대상</div>
+    <div id="ointro">
+      <ol class="steps">
+        <li><span class="si" data-i="s1"></span><span>내가 <b>엄청난 부자</b>라서 돈이 더 이상 중요하지 않다고 생각해 보세요.</span></li>
+        <li><span class="si" data-i="s2"></span><span>그때 이 대상을 <b>다루는 직업</b>을 갖는다면 얼마나 끌릴지 골라 주세요.</span></li>
+        <li><span class="si" data-i="s3"></span><span>대상마다 <b>10초</b> 안에, 바로 드는 느낌대로 골라 주세요.</span></li>
+      </ol>
+      <div class="practice">
+        <p class="ptag">연습 · 결과에 반영되지 않아요 · 시간 제한 없음</p>
+        <div class="icons" id="picons" aria-hidden="true"></div>
+        <p class="q">커피</p>
+        <p class="legend">(원두, 음료, 카페)</p>
+        <p class="hint2">예: 커피를 다루는 직업 → 바리스타, 원두 감별사, 카페 사장</p>
+        <div class="dots" id="popts"></div>
+        <div class="dotlab"><span class="l">별로다</span><span class="m">보통</span><span class="r">끌린다</span></div>
+      </div>
+      <div class="nav"><button class="btn main" id="ostart" type="button">시작하기</button></div>
+    </div>
+    <div id="oask" hidden>
+      <div class="icons" id="oicons" aria-hidden="true"></div>
+      <p class="q" id="otext"></p>
+      <p class="legend" id="osub"></p>
+      <div class="dots" id="oopts"></div>
+      <div class="dotlab"><span class="l">별로다</span><span class="m">보통</span><span class="r">끌린다</span></div>
+      <div class="nav"><button class="btn" id="oprev" type="button">이전</button><span class="hint" id="otime"></span></div>
+    </div>
+  </section>
+  <section class="card objc" id="elim" hidden aria-live="polite">
+    <div class="num">2부 · 줄이기</div>
+    <p class="q">덜 끌리는 대상을 지워 주세요</p>
+    <p class="note" id="emsg"></p>
+    <div class="chips" id="echips"></div>
+    <div class="nav"><button class="btn" id="eundo" type="button">되돌리기</button><button class="btn main" id="enext" type="button">다음으로</button></div>
+  </section>
+  <section class="res" id="res" hidden>
+    <h2>결과</h2>
+    <p class="note">축마다 −5(왼쪽 끝)에서 +5(오른쪽 끝) 사이예요. 0은 "반반이다" 수준이에요. 아직 시험판이라 다른 사람들과 비교한 위치가 아니라 내 답의 평균을 옮긴 참고값이에요.</p>
+    <div class="scale"><span></span><div><span>낮음 −5</span><span>0</span><span>+5 높음</span></div><span></span></div>
+    <div id="bars"></div>
+    <h2>끌리는 대상</h2>
+    <p class="note">7점이 "매우 끌린다", 4점이 "보통이다"예요. 시간이 지나 넘어간 대상은 (시간 초과)로 표시돼요.</p>
+    <p class="grp">남은 대상</p>
+    <div class="chips" id="okept"></div>
+    <p class="grp">대상별 점수</p>
+    <div id="obars"></div>
+    <h2>결과 보내기</h2>
+    <p class="note">아래 내용을 복사해서 이 검사를 보내 준 사람에게 전달해 주세요. 축 점수와 문항별 답, 어떤 표현으로 답했는지가 들어 있어요. 헷갈렸던 문항이 있으면 번호를 같이 적어 주시면 큰 도움이 돼요.</p>
+    <textarea id="out" readonly></textarea>
+    <div class="nav"><button class="btn main" id="copy" type="button">복사하기</button><span class="hint" id="cmsg"></span></div>
+  </section>
+</div>
+<script>
+{
+const LABELS=["전혀 그렇지 않다","거의 그렇지 않다","그렇지 않을 때가 더 많다","반반이다","그럴 때가 더 많다","거의 그렇다","항상 그렇다"];
+const SHORT=["전혀","거의 아님","아닐 때가 더 많음","반반","그럴 때가 더 많음","거의 그렇다","항상"];
+const DSZ=[40,33,26,18,26,33,40],DCL=["n","n","n","m","y","y","y"];
+const dots=(v,attr,labs)=>DSZ.map((s,k)=>`<button type="button" class="dotb" ${attr}="${k+1}" aria-label="${k+1}점 ${labs[k]}" aria-pressed="${v===k+1}"><span class="dot ${DCL[k]}${v===k+1?" sel":""}" style="width:${s}px"></span></button>`).join("");
+const GROUPS=[["빅5 바닥",["A1","A2","A11","A4","A5","A6","A7","A8","A9","A10"]],["동기",["B1","B2"]],["호기심과 불확실성",["C1","C3"]],["일과 관련된 특성",["D1","D2","D3"]]];
+const KEY="trait52-"+VER;
+const N=ITEMS.length;
+let st={a:{},v:{},av:{},cur:0,o:{},ot:{},oc:0,el:[],ed:0};
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function load(d){
+  if(d&&d.a)st=d;else{try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.a)st=s}catch(e){}}
+  st.o=st.o||{};st.ot=st.ot||{};st.oc=st.oc||0;st.el=st.el||[];st.ed=st.ed||0;
+  for(const it of ITEMS)if(st.v[it[0]]===undefined)st.v[it[0]]=Math.floor(Math.random()*Math.min(3,it[2].length));
+  save();
+}
+function grid(){
+  $("grid").innerHTML=ITEMS.map((it,i)=>`<button type="button" class="cell${st.a[it[0]]?" on":""}${i===st.cur?" cur":""}" data-i="${i}" aria-label="${i+1}번${st.a[it[0]]?" 답함":""}">${i+1}</button>`).join("");
+  const n=Object.keys(st.a).length;
+  $("cnt").textContent=n+" / "+N;
+  $("prog").style.width=(n/N*100)+"%";
+}
+function show(){
+  const it=ITEMS[st.cur],id=it[0];
+  $("qnum").textContent=(st.cur+1)+"번";
+  $("qtext").textContent=it[2][st.v[id]];
+  const v=st.a[id];
+  $("opts").innerHTML=dots(v,"data-v",LABELS);
+  $("prev").disabled=st.cur===0;
+  grid();
+}
+function pick(v){
+  const id=ITEMS[st.cur][0];
+  const before=Object.keys(st.a).length;
+  st.a[id]=v;st.av[id]=st.v[id];save();
+  const after=Object.keys(st.a).length;
+  if(after>before&&after%10===0&&after<N){const t=$("toast");t.textContent=(after/N*100)+"% 했어요! 잘하고 있어요";t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2200)}
+  const next=ITEMS.findIndex((it,i)=>i>st.cur&&!st.a[it[0]]);
+  const any=ITEMS.findIndex(it=>!st.a[it[0]]);
+  show();
+  setTimeout(()=>{
+    if(next>=0)st.cur=next;else if(any>=0)st.cur=any;else{$("msg").textContent="다 답했어요. 2부로 넘어갈게요.";setTimeout(results,500);return}
+    show();
+  },180);
+}
+function scores(){
+  const sum={},n={};
+  for(const [id,ax,,sc] of ITEMS){let v=st.a[id];if(!v||!sc)continue;if(sc<0)v=8-v;sum[ax]=(sum[ax]||0)+v;n[ax]=(n[ax]||0)+1}
+  const r={};for(const ax in sum){const m=sum[ax]/n[ax];r[ax]={m,s:(m-4)*5/3,n:n[ax]}}
+  return r;
+}
+function results(){
+  const left=ITEMS.filter(it=>!st.a[it[0]]).length;
+  if(left&&!st.test){oStop();ophase=false;$("intro").hidden=true;$("wrap").hidden=false;$("objc").hidden=true;$("elim").hidden=true;$("res").hidden=true;$("msg").textContent="아직 "+left+"문항이 남았어요. 빈 동그라미를 눌러 마저 답해 주세요.";st.cur=ITEMS.findIndex(it=>!st.a[it[0]]);show();return}
+  if(oNext()>=0){oBegin();return}
+  if(!st.ed){eBegin();return}
+  const r=scores();
+  $("bars").innerHTML=GROUPS.map(([g,axs])=>`<p class="grp">${g}</p>`+axs.map(ax=>{
+    const o=r[ax];if(!o)return"";
+    const w=Math.abs(o.s)/5*50,l=o.s>=0?50:50-w;
+    return `<div class="row"><span class="nm">${AXES[ax]}</span><div class="track"><i class="${o.s<0?"neg":""}" style="left:${l}%;width:${w}%"></i></div><span class="val">${o.s>0?"+":""}${o.s.toFixed(1)}</span></div>`;
+  }).join("")).join("");
+  const lines=["성향 조각 검사 결과 ("+VER+")"+(left?" · 1부 "+left+"문항 미응답(테스트)":"")];
+  for(const [,axs] of GROUPS)for(const ax of axs){const o=r[ax];if(o)lines.push(`${ax} ${AXES[ax]}: ${o.s>0?"+":""}${o.s.toFixed(1)} (평균 ${o.m.toFixed(2)})`)}
+  const vn=["기본","추가1","추가2","추가3","추가4"];
+  lines.push("응답(문항/표현=점수): "+[...ITEMS].sort((a,b)=>a[0].localeCompare(b[0],"en",{numeric:true})).map(it=>`${it[0]}/${vn[st.av[it[0]]??st.v[it[0]]]}=${st.a[it[0]]}`).join(", "));
+  const os=[...OBJECTS].sort((a,b)=>(st.o[b[0]]-st.o[a[0]])||(a[0]-b[0]));
+  $("okept").innerHTML=eLeft().map(o=>`<span class="chip on">${o[1]}</span>`).join("");
+  $("obars").innerHTML=os.map(o=>{const v=st.o[o[0]],w=(v-1)/6*100;return `<div class="row"><span class="nm">${o[1]}${st.ot[o[0]]?' <small>(시간 초과)</small>':''}</span><div class="track"><i class="obar" style="left:0;width:${w}%"></i></div><span class="val">${v}</span></div>`}).join("");
+  lines.push("대상(번호 이름=점수, *는 시간 초과): "+OBJECTS.map(o=>`${o[0]} ${o[1]}=${st.o[o[0]]}${st.ot[o[0]]?"*":""}`).join(", "));
+  const kept=eLeft();
+  lines.push("남은 대상: "+kept.map(o=>`${o[1]}(${st.o[o[0]]})`).join(", "));
+  $("out").value=lines.join("\n");
+  $("wrap").hidden=true;$("objc").hidden=true;$("elim").hidden=true;
+  $("res").hidden=false;window.scrollTo(0,0);
+}
+$("grid").addEventListener("click",e=>{const b=e.target.closest(".cell");if(!b)return;st.cur=+b.dataset.i;save();show();$("qcard").scrollIntoView({block:"nearest"})});
+$("opts").addEventListener("click",e=>{const b=e.target.closest(".dotb");if(b)pick(+b.dataset.v)});
+$("alt").addEventListener("click",()=>{const id=ITEMS[st.cur][0];st.v[id]=(st.v[id]+1)%ITEMS[st.cur][2].length;save();show()});
+$("prev").addEventListener("click",()=>{if(st.cur>0){st.cur--;save();show()}});
+$("done").addEventListener("click",results);
+$("reset").addEventListener("click",()=>{
+  if($("reset").dataset.armed){oStop();ophase=false;$("objc").hidden=true;st={a:{},v:{},av:{},cur:0,o:{},ot:{},oc:0,el:[],ed:0};load(st);$("elim").hidden=true;$("wrap").hidden=true;$("objc").hidden=true;$("intro").hidden=false;window.scrollTo(0,0);delete $("reset").dataset.armed;$("reset").textContent="처음부터";$("res").hidden=true;$("msg").textContent="답을 모두 지웠어요.";show();return}
+  $("reset").dataset.armed="1";$("reset").textContent="정말 지울까요? 한 번 더";
+  setTimeout(()=>{delete $("reset").dataset.armed;$("reset").textContent="처음부터"},3000);
+});
+$("copy").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText($("out").value);$("cmsg").textContent="복사했어요."}
+  catch(e){$("out").select();$("cmsg").textContent="자동 복사가 안 돼요. 칸 안을 길게 눌러 전체 선택 후 복사해 주세요."}
+});
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="TEXTAREA")return;
+  if(!$("intro").hidden)return;
+  if(ophase){if(e.key>="1"&&e.key<="7")oPick(+e.key,false);return}
+  if(!$("objc").hidden||!$("elim").hidden)return;
+  if(e.key>="1"&&e.key<="7")pick(+e.key);
+  else if(e.key==="ArrowLeft"&&st.cur>0){st.cur--;show()}
+  else if(e.key==="ArrowRight"&&st.cur<N-1){st.cur++;show()}
+});
+
+const OLAB={1:"별로다",2:"별로 쪽",3:"조금 별로 쪽",4:"보통",5:"조금 끌리는 쪽",6:"끌리는 쪽",7:"끌린다"};
+const OSHORT={1:"매우 안",2:"안 끌림",3:"조금 안",4:"보통",5:"조금 끌림",6:"끌림",7:"매우"};
+const icn=k=>(ICONS[k]||[]).map(s=>s.startsWith("<svg")?s:`<svg viewBox="0 0 256 256" fill="currentColor">${s}</svg>`).join("");
+const OLAB_ARR=[1,2,3,4,5,6,7].map(n=>OLAB[n]);
+const OSEC=10;let otimer=null,ostart=0,ophase=false;
+function oNext(){return OBJECTS.findIndex(o=>st.o[o[0]]===undefined)}
+function oStop(){if(otimer){clearInterval(otimer);otimer=null}}
+function oShow(i){
+  st.oc=i;save();ophase=true;
+  const o=OBJECTS[i];
+  $("ointro").hidden=true;$("oask").hidden=false;$("tbar").hidden=false;
+  $("onum").textContent="2부 · "+(i+1)+" / "+OBJECTS.length;
+  $("oicons").innerHTML=icn(o[0]);
+  $("otext").textContent=o[1];
+  $("osub").textContent=o[2]?"("+o[2]+")":" ";
+  const v=st.o[o[0]];
+  $("oopts").innerHTML=dots(v,"data-o",OLAB_ARR);
+  $("oprev").disabled=i===0;
+  oStop();ostart=Date.now();
+  const f=$("tfill");f.style.transition="none";f.style.width="100%";f.classList.remove("low");
+  otimer=setInterval(()=>{
+    const left=Math.max(0,OSEC-(Date.now()-ostart)/1000);
+    f.style.width=(left/OSEC*100)+"%";if(left<=3)f.classList.add("low");
+    $("otime").textContent="남은 시간 "+Math.ceil(left)+"초";
+    if(left<=0)oPick(4,true);
+  },80);
+}
+function oPick(n,timeout){
+  if(!ophase)return;
+  oStop();const o=OBJECTS[st.oc];
+  st.o[o[0]]=n;st.ot[o[0]]=!!timeout;save();
+  const nx=OBJECTS.findIndex((x,k)=>k>st.oc&&st.o[x[0]]===undefined);
+  const any=oNext();
+  if(nx>=0)setTimeout(()=>oShow(nx),timeout?0:150);
+  else if(any>=0)setTimeout(()=>oShow(any),150);
+  else{ophase=false;$("objc").hidden=true;results()}
+}
+function oBegin(){
+  $("wrap").hidden=true;$("objc").hidden=false;$("res").hidden=true;$("tbar").hidden=true;
+  $("picons").innerHTML=icn(0);
+  for(const el of document.querySelectorAll(".si"))el.innerHTML=icn(el.dataset.i);
+  $("popts").innerHTML=dots(0,"data-p",OLAB_ARR);
+  const i=oNext();
+  if(i<0){$("objc").hidden=true;results();return}
+  $("ointro").hidden=false;$("oask").hidden=true;$("onum").textContent="2부 · 끌리는 대상";
+  $("tfill").style.width="100%";
+  window.scrollTo(0,0);
+}
+$("popts").addEventListener("click",e=>{const x=e.target.closest(".dotb");if(!x)return;$("popts").innerHTML=dots(+x.dataset.p,"data-p",OLAB_ARR)});
+$("ostart").addEventListener("click",()=>{const i=oNext();if(i>=0)oShow(i)});
+$("oopts").addEventListener("click",e=>{const b=e.target.closest(".dotb");if(b)oPick(+b.dataset.o,false)});
+$("oprev").addEventListener("click",()=>{if(st.oc>0){const p=st.oc-1;delete st.o[OBJECTS[p][0]];oShow(p)}});
+
+const EMAX=4;
+function ePool(){let p=OBJECTS.filter(o=>st.o[o[0]]>=4);if(!p.length)p=[...OBJECTS];return p}
+function eLeft(){return ePool().filter(o=>!st.el.includes(o[0]))}
+function eBegin(){
+  $("objc").hidden=true;$("res").hidden=true;
+  if(ePool().length<=EMAX){st.ed=1;save();results();return}
+  $("wrap").hidden=true;$("elim").hidden=false;eShow();window.scrollTo(0,0);
+}
+function eShow(){
+  const left=eLeft(),n=left.length;
+  $("emsg").innerHTML=n>EMAX?`덜 끌리는 대상을 하나씩 지워 주세요. <b>${n}개 남았어요.</b> 4개 이하가 되면 다음으로 넘어갈 수 있어요.`:`<b>이제 다음으로 넘어갈 수 있지만,</b> 확실히 끌리는 대상이 남을 때까지 더 지워도 돼요.`;
+  $("echips").innerHTML=left.map(o=>`<button type="button" class="chip" data-e="${o[0]}" ${n<=1?"disabled":""} aria-label="${o[1]} 지우기"><span>${o[1]}${o[2]?` <small>(${o[2]})</small>`:""}</span><i aria-hidden="true">✕</i></button>`).join("");
+  $("enext").disabled=n>EMAX;$("eundo").disabled=!st.el.length;
+}
+$("echips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b||eLeft().length<=1)return;st.el.push(+b.dataset.e);save();eShow()});
+$("eundo").addEventListener("click",()=>{st.el.pop();save();eShow()});
+$("enext").addEventListener("click",()=>{if(eLeft().length>EMAX)return;st.ed=1;save();$("elim").hidden=true;results()});
+$("tab1").addEventListener("click",()=>{oStop();ophase=false;$("intro").hidden=true;$("objc").hidden=true;$("elim").hidden=true;$("res").hidden=true;$("wrap").hidden=false;st.started=1;save();show();window.scrollTo(0,0)});
+$("tab2").addEventListener("click",()=>{oStop();ophase=false;$("intro").hidden=true;$("elim").hidden=true;st.started=1;st.test=1;save();if(oNext()>=0)oBegin();else if(!st.ed)eBegin();else{$("wrap").hidden=true;$("objc").hidden=true;results()}});
+window.claude?.hot?.snapshot?.(()=>st);
+function enter(){$("intro").hidden=true;$("wrap").hidden=false;st.started=1;save()}
+$("begin").addEventListener("click",()=>{enter();show();$("qcard").scrollIntoView({block:"nearest"})});
+const start=d=>{load(d);if(st.started||Object.keys(st.a).length)enter();show();if(!ITEMS.some(it=>!st.a[it[0]]))results()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
+}
+</script>
