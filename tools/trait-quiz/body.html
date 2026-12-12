@@ -1,17 +1,7 @@
 <div class="band">
   <h1>성향 조각 검사</h1>
   <nav class="tabs" aria-label="테스트용 이동"><span class="tlab">테스트용 이동</span><button type="button" class="tab" id="tab1">1부 성향</button><button type="button" class="tab" id="tab2">2부 대상</button></nav>
-  <section class="card intro" id="intro">
-    <p class="kick">코어 찾기 · 진로 찾기 첫 단계</p>
-    <p class="q">내가 어떤 일을 할 때 힘이 나는지 찾아서, 맞는 진로를 좁혀 주는 검사예요.</p>
-    <ul class="ilist">
-      <li><b>1부 성향</b> 52문항: 평소의 나는 어떤 사람인지</li>
-      <li><b>2부 끌리는 대상</b> 19개: 무엇을 다룰 때 끌리는지</li>
-    </ul>
-    <p class="time">⏱ 모두 합쳐 <b>약 10분</b> 걸려요. 중간에 멈춰도 이 기기에 저장돼서 이어서 할 수 있어요.</p>
-    <p class="note">되고 싶은 모습이 아니라 지금의 나 그대로 답해 주세요. 문장이 와닿지 않으면 "다른 표현으로 보기"를 눌러 같은 질문을 다른 장면으로 볼 수 있어요. 두 부분을 다 마치면 결과가 한 번에 나와요.</p>
-    <div class="nav"><button class="btn main" id="begin" type="button">시작하기</button></div>
-  </section>
+  <section id="intro" hidden></section>
   <div class="wrap" id="wrap" hidden>
     <section class="sheet" aria-label="답안지">
       <h2><span>답안지</span><span id="cnt">0 / 52</span></h2>
@@ -32,7 +22,7 @@
         <button class="btn" id="reset" type="button">처음부터</button>
         <button class="btn main" id="done" type="button">결과 보기</button>
       </div>
-      <p class="hint" id="msg">키보드 1~7로도 답할 수 있어요.</p>
+      <p class="hint" id="msg"></p>
     </section>
   </div>
   <section class="card objc" id="objc" hidden aria-live="polite">
@@ -196,7 +186,7 @@ $("alt").addEventListener("click",()=>{const id=ITEMS[st.cur][0];st.v[id]=(st.v[
 $("prev").addEventListener("click",()=>{if(st.cur>0){st.cur--;save();show()}});
 $("done").addEventListener("click",results);
 $("reset").addEventListener("click",()=>{
-  if($("reset").dataset.armed){oStop();ophase=false;$("objc").hidden=true;st={a:{},v:{},av:{},cur:0,o:{},ot:{},oc:0,el:[],ed:0};load(st);$("elim").hidden=true;$("wrap").hidden=true;$("objc").hidden=true;$("intro").hidden=false;window.scrollTo(0,0);delete $("reset").dataset.armed;$("reset").textContent="처음부터";$("res").hidden=true;$("msg").textContent="답을 모두 지웠어요.";show();return}
+  if($("reset").dataset.armed){oStop();ophase=false;$("objc").hidden=true;st={a:{},v:{},av:{},cur:0,o:{},ot:{},oc:0,el:[],ed:0};load(st);$("elim").hidden=true;$("objc").hidden=true;$("wrap").hidden=false;window.scrollTo(0,0);delete $("reset").dataset.armed;$("reset").textContent="처음부터";$("res").hidden=true;$("msg").textContent="답을 모두 지웠어요.";show();return}
   $("reset").dataset.armed="1";$("reset").textContent="정말 지울까요? 한 번 더";
   setTimeout(()=>{delete $("reset").dataset.armed;$("reset").textContent="처음부터"},3000);
 });
@@ -289,8 +279,7 @@ $("tab1").addEventListener("click",()=>{oStop();ophase=false;$("intro").hidden=t
 $("tab2").addEventListener("click",()=>{oStop();ophase=false;$("intro").hidden=true;$("elim").hidden=true;st.started=1;st.test=1;save();if(oNext()>=0)oBegin();else if(!st.ed)eBegin();else{$("wrap").hidden=true;$("objc").hidden=true;results()}});
 window.claude?.hot?.snapshot?.(()=>st);
 function enter(){$("intro").hidden=true;$("wrap").hidden=false;st.started=1;save()}
-$("begin").addEventListener("click",()=>{enter();show();$("qcard").scrollIntoView({block:"nearest"})});
-const start=d=>{load(d);if(st.started||Object.keys(st.a).length)enter();show();if(!ITEMS.some(it=>!st.a[it[0]]))results()};
+const start=d=>{load(d);enter();show();if(!ITEMS.some(it=>!st.a[it[0]]))results()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
 }
 </script>

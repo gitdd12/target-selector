@@ -14,6 +14,7 @@ open(os.path.join(D,'dist','성향조각검사.html'),'w',encoding='utf-8').writ
 pre='<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
 open(os.path.join(D,'dist','성향조각검사_단독.html'),'w',encoding='utf-8').write(pre+h+'\n</head>\n<body>\n'+b[:i]+d+'\n'+b[i:]+'\n</body>\n</html>\n')
 service='''<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
 <script>
 const SERVICE=(()=>{const p=new URLSearchParams(location.search);const sid=p.get("sid")||"";return{sid,test:p.has("test"),async submit(payload){
   if(!sid)throw new Error("세션 정보가 없어요. 처음 화면에서 다시 시작해 주세요.");
