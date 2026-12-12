@@ -20,8 +20,17 @@ const SERVICE=(()=>{const p=new URLSearchParams(location.search);const sid=p.get
   const r=await fetch("/api/sessions/"+encodeURIComponent(sid)+"/quiz",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
   const j=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(j.message||"보내지 못했어요. 다시 시도해 주세요.");
-  location.href="/s/"+encodeURIComponent(sid);
-}}})();
+},
+// 선택 창의 버튼: "ok"면 이동하면 되고, "wait"면 코어 후보를 아직 만드는 중(잠시 뒤 다시)
+async path(choice){
+  const r=await fetch("/api/sessions/"+encodeURIComponent(sid)+"/path",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({choice})});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===409&&j.error==="not_ready")return"wait";
+  if(!r.ok)throw new Error(j.message||"잠시 문제가 생겼어요. 다시 눌러 주세요.");
+  return"ok";
+},
+go(){location.href="/s/"+encodeURIComponent(sid)}
+}})();
 </script>
 '''
 open(os.path.join(ROOT,'public','quiz.html'),'w',encoding='utf-8').write(pre+h+'\n'+service+'</head>\n<body>\n'+b[:i]+d+'\n'+b[i:]+'\n</body>\n</html>\n')

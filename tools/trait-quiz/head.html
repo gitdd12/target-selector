@@ -105,6 +105,16 @@ textarea{width:100%;min-height:140px;font:13px/1.5 ui-monospace,monospace;border
 .dotb:focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radius:8px}
 .dotlab{display:grid;grid-template-columns:1fr auto 1fr;font-size:14px;font-weight:700;margin-top:6px}
 .dotlab .l{color:var(--ink)}.dotlab .m{color:var(--mute);font-weight:500;font-size:13px}.dotlab .r{color:var(--red);text-align:right}
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(20,17,18,.28)}
+.modal[hidden]{display:none}
+body.blurred .band{filter:blur(5px);pointer-events:none;user-select:none}
+.mbox{width:min(360px,100%);background:var(--bg);border-radius:18px;padding:26px 20px 12px;box-shadow:0 18px 50px rgba(0,0,0,.22);text-align:center}
+.mt{font-size:22px;font-weight:700;margin:0 0 18px;letter-spacing:-.02em}
+.mbtn{display:block;width:100%;font:inherit;font-size:16px;font-weight:700;border-radius:12px;padding:15px 12px;cursor:pointer;border:0}
+.mbtn.main{background:var(--ink);color:var(--bg)}
+.mbtn.sub{background:none;color:var(--mute);font-weight:500;font-size:15px;text-decoration:underline;margin-top:8px;padding:10px}
+.mbtn:disabled{opacity:.4;cursor:default}
+.mwait{font-size:14px;color:var(--mute);margin:12px 0 0;line-height:1.5}
 .toast{height:0;margin:0;overflow:hidden;opacity:0;transition:opacity .25s;font-weight:700;color:var(--red);text-align:center;font-size:15px}
 .toast.on{height:auto;opacity:1;margin:0 0 10px;padding:8px;background:var(--tint);border-radius:8px}
 .practice{border:1.5px dashed var(--line);border-radius:8px;padding:14px;margin:16px 0 4px}

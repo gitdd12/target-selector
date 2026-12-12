@@ -51,6 +51,7 @@ function CandidatesWaiting({ error, onRetry, onSkip }: { error: boolean; onRetry
   );
 }
 
+// 검사를 마친 뒤 선택 창. 검사 페이지(quiz.html)에서는 마지막 화면 위에 같은 창이 뜨고, 이 화면은 그 뒤에 다시 들어온 경우에 보인다.
 export function ChoiceScreen({
   s,
   onChoose,
@@ -62,60 +63,47 @@ export function ChoiceScreen({
   onRetry: () => void;
   error: string;
 }) {
-  // 인터뷰를 골랐는데 후보가 아직이면 기다렸다가 다 되면 바로 시작한다
+  // 인터뷰를 골랐는데 후보가 아직이면 기다렸다가 다 되면 바로 시작한다(후보 만들기가 실패했으면 후보 없이 시작)
   const [wantInterview, setWantInterview] = useState(false);
   const starting = useRef(false);
   const ready = !s.candidatesPending;
 
-  function start() {
-    if (starting.current) return;
-    starting.current = true;
-    onChoose("interview").finally(() => {
-      starting.current = false;
-    });
-  }
-
   useEffect(() => {
-    if (!wantInterview || !ready || s.candidatesError || starting.current) return;
+    if (!wantInterview || !ready || starting.current) return;
     starting.current = true;
     onChoose("interview").finally(() => {
       starting.current = false;
     });
-  }, [wantInterview, ready, s.candidatesError, onChoose]);
+  }, [wantInterview, ready, onChoose]);
 
   return (
-    <div className="app fade-in">
-      <div className="eyebrow">검사 완료</div>
-      <div className="q-title">
-        수고했어요!
-        <br />
-        이제 어떻게 할까요?
+    <>
+      <div className="app choice-backdrop" aria-hidden>
+        <div className="eyebrow">검사 완료</div>
+        <div className="q-title">코어 찾기</div>
+        <div className="q-sub">성향 52문항과 끌리는 대상 19개에 모두 답했어요.</div>
       </div>
-      <div className="q-sub">
-        검사만으로는 성향에서 나온 &lsquo;방향&rsquo;까지 알 수 있어요. 실제로 했던 경험을 이야기하면 진짜 코어와 그에 맞는 직업까지 찾아
-        드려요.
+      <div className="modal-back">
+        <div className="modal-box" role="dialog" aria-modal="true" aria-labelledby="choice-title">
+          <div className="modal-title" id="choice-title">
+            수고했어요!
+          </div>
+          <button className="btn-primary" disabled={wantInterview} onClick={() => setWantInterview(true)}>
+            인터뷰까지 하고 더 정확한 결과 받기
+          </button>
+          <button className="skip-link" disabled={wantInterview} onClick={() => onChoose("results")}>
+            확정되지 않은 후보들 보기
+          </button>
+          {wantInterview && !ready && <div className="modal-wait">검사 결과로 코어 후보를 만들고 있어요. 1분쯤 걸려요…</div>}
+          {s.candidatesError && !wantInterview && (
+            <button className="skip-link" onClick={onRetry}>
+              코어 후보 다시 만들기
+            </button>
+          )}
+          {error && <div className="error-text">{error}</div>}
+        </div>
       </div>
-
-      <div className="choice-list">
-        <button className="choice main" disabled={wantInterview} onClick={() => setWantInterview(true)}>
-          <span className="t">인터뷰까지 하고 더 정확한 결과 받기</span>
-          <span className="d">경험 이야기 2개 · 15~20분 · 코어, 맞는 직업, 해 볼 일까지</span>
-        </button>
-        <button className="choice" disabled={wantInterview} onClick={() => onChoose("results")}>
-          <span className="t">결과 먼저 보기</span>
-          <span className="d">성향으로 본 코어 후보와 잘 맞는 환경. 본 다음에도 인터뷰를 할 수 있어요</span>
-        </button>
-      </div>
-
-      {wantInterview && (
-        <CandidatesWaiting
-          error={s.candidatesError}
-          onRetry={onRetry}
-          onSkip={start}
-        />
-      )}
-      {error && <div className="error-text">{error}</div>}
-    </div>
+    </>
   );
 }
 
