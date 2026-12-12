@@ -133,10 +133,13 @@ export default function Chat({
         </div>
         {session.cueCandidates && session.cueCandidates.length > 0 && (
           <details className="targets-bar cands-bar" open={session.part ? session.part === 1 : session.currentWindow === "exp1"}>
-            <summary>검사로 본 나의 코어 후보</summary>
+            <summary>나의 코어 후보</summary>
             <ol>
-              {session.cueCandidates.map((c) => (
-                <li key={c}>{c}</li>
+              {session.cueCandidates.map((c, i) => (
+                <li key={c}>
+                  <span className="cn">{i + 1}</span>
+                  <span>{c}</span>
+                </li>
               ))}
             </ol>
           </details>
@@ -147,7 +150,7 @@ export default function Chat({
             <div className="row">
               {session.targets.map((t) => (
                 <span className="tag" key={t.id}>
-                  {t.name}
+                  {t.name.replace(/\s*\(.*\)$/, "")}
                 </span>
               ))}
             </div>
