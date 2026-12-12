@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { CoreCandidates, TraitResult } from "./traits";
+import type { CoreCandidates, Framing, TraitResult } from "./traits";
 
 // 직업 검색용 대상 18개(docs/직업추천_재설계 1-1, 2026-10-02에 "몸·건강"을 "신체"에 합쳐 19→18 —
 // 두 칸의 경계가 실제 태깅에서 반복적으로 애매했음, docs/직업매칭_본질기반_재설계_2026-09-30.md §31).
@@ -459,6 +459,7 @@ export interface Session {
   trait?: TraitResult;
   // 성향 점수로 만든 코어 후보(지시문 출력 그대로 + 지시문 버전). 요약판과 인터뷰 단서로 쓴다
   traitCandidates?: CoreCandidates & { promptVersion: string; at: string };
+  traitFraming?: Framing; // 요약판 문구(한 줄 요약, 후보마다 장면·직업 예시·잘 맞는/힘든 자리, 지시문 v0.5)
   traitCandidatesError?: string; // 후보 만들기가 실패했을 때(화면은 다시 시도 버튼을 보여준다)
   // 인터뷰 전에 요약판을 봤는지(results_first) 바로 인터뷰로 갔는지(interview_first). 1차 검증에서 경로별로 나눠 본다
   traitPath?: "results_first" | "interview_first";

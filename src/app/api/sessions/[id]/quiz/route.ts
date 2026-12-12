@@ -9,7 +9,7 @@ type Ctx = { params: Promise<{ id: string }> };
 export const maxDuration = 300;
 
 // 검사(public/quiz.html)가 끝나면 답을 받는다: 점수를 내고, 2부에서 남긴 대상을 인터뷰 대상으로 저장하고,
-// 선택 화면([결과 보기] / [인터뷰까지])으로 넘긴다. 성향 → 코어 후보(AI, 느림)는 응답을 막지 않고 뒤에서 만든다.
+// 요약판으로 넘긴다(v0.5부터 선택 창 없음). 성향 → 코어 후보(AI, 느림)는 응답을 막지 않고 뒤에서 만든다.
 export async function POST(req: Request, { params }: Ctx) {
   const { id } = await params;
   const parsed = QuizPayloadSchema.safeParse(await req.json().catch(() => null));
@@ -32,7 +32,9 @@ export async function POST(req: Request, { params }: Ctx) {
       eliminatedCount: Math.max(0, pool - survivors.length),
       totalMs: 0,
     };
-    s.phase = "choice";
+    // v0.5: 선택 창 없이 모두 요약판을 먼저 본다(경로는 모두 results_first)
+    s.phase = "summary";
+    s.traitPath = "results_first";
     logEvent(s, "quiz_submitted", `${t.quizVersion} · 대상 ${survivors.map((x) => x.name).join(" / ")}`);
     started = true;
     return json(toPublic(s));

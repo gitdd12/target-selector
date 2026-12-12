@@ -138,15 +138,17 @@ export type CoreCandidates = z.infer<typeof CoreCandidatesSchema>;
 
 // ── 지시문과 축 정의(문서에서 읽음) ─────────────────────────
 const DOC_DIR = path.join(process.cwd(), "docs", "성격조각_연구");
-let promptCache: { version: string; body: string; axes: string } | null = null;
+let promptCache: { version: string; body: string; axes: string; framing: string } | null = null;
 
 function loadDocs() {
   if (promptCache) return promptCache;
   const doc = fs.readFileSync(path.join(DOC_DIR, "코어후보_지시문_v0.md"), "utf8").replace(/\r\n/g, "\n");
   const version = /지시문 (v[\d.]+)/.exec(doc)?.[1] ?? "unknown";
   const s = doc.indexOf("## 지시문 본문");
-  const e = doc.indexOf("## 요약판 화면");
-  if (s < 0 || e < 0) throw new Error("코어후보_지시문에서 '지시문 본문' 또는 '요약판 화면' 섹션을 찾을 수 없음");
+  const e = doc.indexOf("## 요약판 문구 지시문");
+  const fs0 = doc.indexOf("### 지시문 본문 (요약판 문구)");
+  const fe = doc.indexOf("## 요약판 화면");
+  if (s < 0 || e < 0 || fs0 < 0 || fe < 0) throw new Error("코어후보_지시문에서 '지시문 본문' / '요약판 문구 지시문' / '요약판 화면' 섹션을 찾을 수 없음");
   const bone = fs.readFileSync(path.join(DOC_DIR, "1층_성향_뼈대.md"), "utf8");
   const axes = bone
     .split("\n")
@@ -154,7 +156,7 @@ function loadDocs() {
     .filter((m): m is RegExpExecArray => Boolean(m))
     .map((m) => `- ${m[1]} ${m[2]} (역할 참고: ${m[3]})`)
     .join("\n");
-  promptCache = { version, body: doc.slice(s, e).trim(), axes };
+  promptCache = { version, body: doc.slice(s, e).trim(), axes, framing: doc.slice(fs0, fe).trim() };
   return promptCache;
 }
 
@@ -199,6 +201,42 @@ export async function deriveCandidates(s: Session): Promise<CoreCandidates> {
   return out;
 }
 
+// ── 요약판 문구(v0.5, 별도 호출): 한 줄 요약, 후보마다 일상 장면·직업 예시·잘 맞는/힘든 자리 ──
+export const FramingSchema = z.object({
+  headline: z.string().describe("후보들에 공통으로 흐르는 행동을 25~40자의 '~하는 사람' 꼴 한 문장으로"),
+  cards: z
+    .array(
+      z.object({
+        moment: z.string().describe("그 행동이 일상에서 드러나는 구체적인 장면 한 문장('~한다' 끝)"),
+        jobs: z
+          .array(z.object({ object: z.string().describe("참가자가 고른 대상 이름 그대로, 잘 안 이어지면 빈 문자열"), title: z.string() }))
+          .describe("2~3개"),
+        good: z.string().describe("잘 맞는 자리 15~25자"),
+        bad: z.string().describe("힘든 자리 15~25자"),
+      }),
+    )
+    .describe("후보와 같은 순서, 같은 개수"),
+});
+export type Framing = z.infer<typeof FramingSchema>;
+
+export function framingUser(c: CoreCandidates, objects: string[]): string {
+  const L = ["## 코어 후보"];
+  c.candidates.forEach((x, i) => L.push(`${i + 1}. ${x.core} (가까운 대안: ${x.instead_of}) (상황: ${x.situation})`));
+  L.push("", "## 환경 조건");
+  L.push(`- 꼭 있으면 좋은 것: ${c.conditions.need.map((x) => x.text).join(" / ") || "없음"}`);
+  L.push(`- 피하면 좋은 것: ${c.conditions.avoid.map((x) => x.text).join(" / ") || "없음"}`);
+  L.push(`- 잘 견디는 것: ${c.conditions.tolerate.map((x) => x.text).join(" / ") || "없음"}`);
+  L.push("", `## 참가자가 고른 대상\n${objects.map((o) => `- ${o}`).join("\n")}`);
+  return L.join("\n");
+}
+
+async function frameCandidates(s: Session, c: CoreCandidates): Promise<Framing> {
+  const objects = s.trait ? keptTargets(s.trait).map((t) => t.name.replace(/\s*\(.*\)$/, "")) : [];
+  const out = await callJson("framer", FramingSchema, [cached(loadDocs().framing)], framingUser(c, objects), s, 4000);
+  out.cards = out.cards.slice(0, c.candidates.length).map((x) => ({ ...x, jobs: x.jobs.slice(0, 3) }));
+  return out;
+}
+
 /** 검사 제출 뒤 응답을 막지 않고 뒤에서 후보를 만든다. 저장 경쟁이면 다시 읽어 결과만 얹는다(AI는 다시 안 부름). */
 export async function runDerive(sessionId: string) {
   try {
@@ -206,6 +244,7 @@ export async function runDerive(sessionId: string) {
     if (!base || !base.trait || base.traitCandidates) return;
     const before = { ...base.usage };
     let cands: CoreCandidates;
+    let framing: Framing | undefined;
     try {
       cands = await deriveCandidates(base);
     } catch (e) {
@@ -224,6 +263,13 @@ export async function runDerive(sessionId: string) {
       }
       return;
     }
+    // 요약판 문구(별도 호출). 실패해도 후보는 그대로 보여준다(화면은 문구 없이 후보만).
+    try {
+      framing = await frameCandidates(base, cands);
+    } catch (e) {
+      console.error("[runDerive] framing", e);
+      base.log.push({ at: new Date().toISOString(), event: "framing_failed", detail: e instanceof Error ? e.message.slice(0, 120) : "unknown" });
+    }
     const version = deriverVersion();
     for (let attempt = 1; attempt <= 3; attempt++) {
       const target = attempt === 1 ? base : await getStore().get(sessionId);
@@ -232,6 +278,7 @@ export async function runDerive(sessionId: string) {
         for (const k of ["calls", "input", "output", "cacheRead", "cacheWrite"] as const) target.usage[k] += base.usage[k] - before[k];
       }
       target.traitCandidates = { ...cands, promptVersion: version, at: new Date().toISOString() };
+      if (framing) target.traitFraming = framing;
       delete target.traitCandidatesError;
       target.log.push({ at: new Date().toISOString(), event: "derived", detail: cands.candidates.map((c) => c.core).join(" | ") });
       try {
@@ -248,7 +295,15 @@ export async function runDerive(sessionId: string) {
 
 // ── 화면용(참가자에게 보여도 되는 것만) ───────────────────────
 export interface PublicTrait {
-  candidates: { core: string; chips: string[] }[];
+  headline: string | null; // 요약판 문구가 없으면 null(후보만 보여준다)
+  candidates: {
+    core: string;
+    chips: string[];
+    moment: string | null;
+    jobs: { object: string; title: string }[];
+    good: string | null;
+    bad: string | null;
+  }[];
   conditions: { need: string[]; avoid: string[]; tolerate: string[] };
   objects: { name: string; score: number }[]; // 남은 대상
   bars: { axis: string; name: string; score: number }[];
@@ -265,8 +320,17 @@ export function chipLabel(ref: string): string {
 export function publicTrait(s: Session): PublicTrait | null {
   if (!s.trait || !s.traitCandidates) return null;
   const c = s.traitCandidates;
+  const f = s.traitFraming;
   return {
-    candidates: c.candidates.map((x) => ({ core: x.core, chips: x.evidence_axes.map(chipLabel) })),
+    headline: f?.headline ?? null,
+    candidates: c.candidates.map((x, i) => ({
+      core: x.core,
+      chips: x.evidence_axes.map(chipLabel),
+      moment: f?.cards[i]?.moment ?? null,
+      jobs: f?.cards[i]?.jobs ?? [],
+      good: f?.cards[i]?.good ?? null,
+      bad: f?.cards[i]?.bad ?? null,
+    })),
     conditions: {
       need: c.conditions.need.map((x) => x.text),
       avoid: c.conditions.avoid.map((x) => x.text),

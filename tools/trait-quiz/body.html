@@ -96,9 +96,8 @@
 <div class="modal" id="choose" hidden role="dialog" aria-modal="true" aria-labelledby="mtitle">
   <div class="mbox">
     <p class="mt" id="mtitle">수고했어요!</p>
-    <button class="mbtn main" id="goInterview" type="button">인터뷰까지 하고 더 정확한 결과 받기</button>
-    <button class="mbtn sub" id="goResults" type="button">확정되지 않은 후보들 보기</button>
-    <p class="mwait" id="mwait" hidden></p>
+    <p class="mwait" id="mwait">결과를 정리하는 중이에요…</p>
+    <button class="mbtn main" id="mretry" type="button" hidden>다시 보내기</button>
   </div>
 </div>
 <script>
@@ -115,29 +114,14 @@ const $=id=>document.getElementById(id);
 // 서비스 판(public/quiz.html)에서만 SERVICE가 있다: 다 마치면 결과 화면 대신 서버로 보내고 세션 화면으로 돌아간다.
 const SV=typeof SERVICE!=="undefined"?SERVICE:null;
 if(SV){if(!SV.test)document.querySelector(".tabs").hidden=true;for(const h of document.querySelectorAll(".sheet .hint"))h.textContent="칸을 누르면 그 문항으로 가요. 답은 다 마치면 코어 찾기로 보내져요.";}
-// 다 마치면 지금 화면은 그대로 두고 뒤를 흐리게 한 뒤 작은 창을 띄운다: [인터뷰까지 하고 더 정확한 결과 받기] / [확정되지 않은 후보들 보기]
-let svSent=false;
-function mWait(msg){const w=$("mwait");w.textContent=msg||"";w.hidden=!msg}
-function mLock(on){$("goInterview").disabled=on;$("goResults").disabled=on}
+// 다 마치면 지금 화면은 그대로 두고 뒤를 흐리게 한 뒤 "수고했어요!" 창을 띄우고, 답을 보낸 뒤 결과(요약판)로 넘어간다(v0.5: 선택 없음).
 async function svSend(){
   const payload={version:VER,answers:st.a,versions:st.av,objects:st.o,objectTimeout:st.ot,eliminated:st.el,kept:eLeft().map(o=>o[0])};
-  document.body.classList.add("blurred");$("choose").hidden=false;
-  if(svSent)return;
-  mLock(true);mWait("답을 보내는 중이에요…");
-  try{await SV.submit(payload);svSent=true;mLock(false);mWait("")}
-  catch(e){mWait((e&&e.message)||"보내지 못했어요. 다시 시도해 주세요.");$("goInterview").disabled=true;$("goResults").disabled=false;$("goResults").textContent="다시 보내기";$("goResults").onclick=()=>{$("goResults").textContent="확정되지 않은 후보들 보기";$("goResults").onclick=null;svSend()}}
+  document.body.classList.add("blurred");$("choose").hidden=false;$("mretry").hidden=true;$("mwait").textContent="결과를 정리하는 중이에요…";
+  try{await SV.submit(payload);SV.go()}
+  catch(e){$("mwait").textContent=(e&&e.message)||"보내지 못했어요. 다시 시도해 주세요.";$("mretry").hidden=false}
 }
-async function svPath(choice){
-  mLock(true);
-  for(;;){
-    let r;try{r=await SV.path(choice)}catch(e){mWait((e&&e.message)||"잠시 문제가 생겼어요. 다시 눌러 주세요.");mLock(false);return}
-    if(r==="ok"){SV.go();return}
-    mWait("검사 결과로 코어 후보를 만들고 있어요. 1분쯤 걸려요…");
-    await new Promise(res=>setTimeout(res,3000));
-  }
-}
-$("goInterview").addEventListener("click",()=>{if(svSent)svPath("interview")});
-$("goResults").addEventListener("click",()=>{if(svSent&&!$("goResults").onclick)svPath("results")});
+$("mretry").addEventListener("click",()=>svSend());
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 function load(d){
   if(d&&d.a)st=d;else{try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.a)st=s}catch(e){}}

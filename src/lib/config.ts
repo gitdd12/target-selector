@@ -14,6 +14,8 @@ export const MODELS = {
   deriver: process.env.MODEL_DERIVER ?? OPUS,
   // 인터뷰 코어와 성향 후보가 같은지 비교(1차 검증 기록용, 질문흐름 v0.35)
   compare: process.env.MODEL_COMPARE ?? SONNET,
+  // 요약판 문구(한 줄 요약, 일상 장면, 직업 예시). 예시 문구라 Sonnet
+  framer: process.env.MODEL_FRAMER ?? SONNET,
 };
 
 export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
@@ -28,6 +30,7 @@ export const EFFORT: Record<keyof typeof MODELS, Effort> = {
   celeb: "high",
   deriver: "high",
   compare: "medium",
+  framer: "medium",
 };
 
 // 베타 참가자 수 상한(운영자가 결과지를 직접 검토하는 인력의 한계). 환경변수 MAX_SESSIONS로 바꾼다.
