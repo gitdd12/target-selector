@@ -28,7 +28,6 @@ export type InterviewPart = 1 | 2;
 export const PART_OPENINGS: Record<InterviewPart, { first: string[]; more: string[] }> = {
   1: {
     first: [
-      "이제 경험을 들어 볼게요.",
       "위의 코어 후보나 고른 대상과 관련해서, 재미있었거나 기억에 남는 일 하나를 말해 주세요.",
       "아주 사소한 일이어도 괜찮아요. 정말 없으면 '없어요'라고 해 주세요.",
     ],
