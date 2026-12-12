@@ -10,8 +10,11 @@ import {
   judgeSystem,
   judgeUser,
   CLOSING_HINT,
-  openingFor,
+  MORE_QUESTION,
+  OPENING,
+  PART_OPENINGS,
   recorderSystem,
+  type InterviewPart,
   recorderUser,
   writerSystem,
   writerUser,
@@ -45,17 +48,96 @@ export function deriveStatus(f: ExperienceFields): ExperienceFields["status"] {
 }
 export const logEvent = (s: Session, event: string, detail?: string) => s.log.push({ at: now(), event, detail });
 
-/** 새 대화창을 연다. 앞 창의 대화 내용은 넘기지 않는다(맥락 오염 방지) — 기록은 세션에 따로 쌓인다. */
-export function startWindow(s: Session, kind: WindowKind) {
+/** 새 대화창을 연다. 앞 창의 대화 내용은 넘기지 않는다(맥락 오염 방지) — 기록은 세션에 따로 쌓인다.
+ * openings가 있으면(검사 세션) 첫 질문을 짧은 말풍선 여러 개로 보낸다. */
+export function startWindow(s: Session, kind: WindowKind, openings?: string[]) {
   s.currentWindow = kind;
+  const at = now();
   s.windows[kind] = {
     kind,
     status: "active",
-    messages: [{ role: "assistant", content: openingFor(s, kind), at: now() }],
+    messages: (openings ?? [OPENING[kind]]).map((content) => ({ role: "assistant" as const, content, at })),
     recorded: false,
   };
   logEvent(s, "window_start", kind);
 }
+
+// ── v0.36: 검사 세션의 인터뷰 1(후보·대상 관련) / 인터뷰 2(관련 없어도 됨) ─────────────
+// 경험 창은 최대 4개. 인터뷰 1은 최대 3개까지 써서 인터뷰 2에 적어도 하나를 남긴다.
+const PART1_MAX = 3;
+export const partOf = (s: Session, kind: WindowKind): InterviewPart => (isExpWindow(kind) ? (s.expParts?.[kind] ?? 1) : 1);
+const freeSlots = (s: Session) => EXP_WINDOWS.filter((k) => !s.windows[k] || s.windows[k].status === "pending");
+const completedExperiences = (s: Session) => EXP_WINDOWS.filter((k) => s.windows[k]?.closeReason === "completed").length;
+
+/** 인터뷰 1 또는 2의 경험 창 하나를 연다(첫 경험이면 첫 질문, 아니면 "또 다른 일" 질문). 빈 칸이 없으면 false. */
+function openPartWindow(s: Session, part: InterviewPart, first: boolean): boolean {
+  const slot = freeSlots(s)[0];
+  if (!slot) return false;
+  s.expParts = { ...s.expParts, [slot]: part };
+  startWindow(s, slot, first ? PART_OPENINGS[part].first : PART_OPENINGS[part].more);
+  return true;
+}
+
+/** 검사 세션의 인터뷰를 시작한다(인터뷰 1의 첫 경험). */
+export function startInterview(s: Session) {
+  s.extraOffer = undefined;
+  openPartWindow(s, 1, true);
+}
+
+function finishInterview(s: Session) {
+  s.extraOffer = undefined;
+  s.phase = "finalizing";
+  s.finalizeStep = "judge";
+  logEvent(s, "interview_complete");
+}
+
+/** 인터뷰 2로 넘어가거나(빈 칸이 있으면) 인터뷰를 끝낸다. */
+function toPart2OrFinish(s: Session) {
+  if (!openPartWindow(s, 2, true)) finishInterview(s);
+}
+
+/** 검사 세션에서 경험 창 하나가 끝난 뒤의 흐름. 기록 정리가 필요하면 부른 쪽이 뒤에서 하도록 돌려준다. */
+function advanceTrait(s: Session, kind: WindowKind, needsRecording: boolean) {
+  const w = s.windows[kind];
+  const pending = needsRecording ? { kind, messages: [...w.messages] } : null;
+  if (!needsRecording) w.recorded = true;
+  const part = partOf(s, kind);
+  const partCount = EXP_WINDOWS.filter((k) => s.expParts?.[k] === part && s.windows[k]?.status !== "pending").length;
+  if (w.closeReason === "user_stopped") {
+    finishInterview(s);
+  } else if (w.closeReason === "completed") {
+    const free = freeSlots(s).length;
+    if (free === 0) finishInterview(s);
+    else if (part === 1 && (partCount >= PART1_MAX || free <= 1)) toPart2OrFinish(s);
+    else {
+      // 같은 인터뷰에서 더 들을지 묻는다(같은 대화 화면에 말풍선 + 버튼)
+      s.extraOffer = "pending";
+      w.messages.push({ role: "assistant", content: MORE_QUESTION[part], at: now() });
+      logEvent(s, "more_offered", `part${part}`);
+    }
+  } else {
+    // 경험이 없다고 함(no_experience) 등: 인터뷰 1이면 인터뷰 2로, 인터뷰 2면 끝
+    if (part === 1) toPart2OrFinish(s);
+    else finishInterview(s);
+  }
+  return pending;
+}
+
+/** "또 있나요?"에 대한 답(검사 세션). AI를 부르지 않는다. */
+function chooseMore(s: Session, choice: "yes" | "no") {
+  const part = partOf(s, s.currentWindow);
+  s.extraOffer = undefined;
+  logEvent(s, "more_chosen", `part${part}:${choice}`);
+  const w = s.windows[s.currentWindow];
+  w.messages.push({ role: "user", content: choice === "yes" ? "또 있어요" : "없어요", at: now() });
+  if (choice === "yes" && openPartWindow(s, part, false)) return;
+  if (part === 1) toPart2OrFinish(s);
+  else finishInterview(s);
+}
+
+/** 인터뷰 2를 시작할지 판단할 때 쓰는 값: 아직 들은 경험이 하나도 없으면 인터뷰 2 첫 창에서 회상을 더 돕는다. */
+export const needsRecallPush = (s: Session, kind: WindowKind) =>
+  partOf(s, kind) === 2 && completedExperiences(s) === 0 && EXP_WINDOWS.find((k) => s.expParts?.[k] === 2) === kind;
 
 /** 경험 3 창을 열지 않고 건너뛴 것으로 기록한다. */
 function skipExtra(s: Session) {
@@ -65,6 +147,7 @@ function skipExtra(s: Session) {
 /** 경험 2 뒤 선택 카드: yes면 경험 3 창을 열고, no면 건너뛰고 인터뷰를 끝낸다(exp2는 이미 기록됨). AI를 부르지 않는다. */
 export function chooseExtra(s: Session, choice: "yes" | "no") {
   if (s.extraOffer !== "pending") return;
+  if (s.traitPath) return chooseMore(s, choice);
   s.extraOffer = choice;
   logEvent(s, "extra_chosen", choice);
   if (choice === "yes") startWindow(s, "exp3");
@@ -117,6 +200,8 @@ export async function advance(s: Session): Promise<{ kind: WindowKind; messages:
   // 오용으로 중단되거나 아무 말도 안 한 창은 분석하지 않는다(쓸모없는 입력에 비용을 쓰지 않음)
   const needsRecording =
     !w.recorded && w.status === "done" && hasUserText && w.closeReason !== "no_experience" && w.closeReason !== "misuse";
+
+  if (s.traitPath && isExpWindow(kind) && !s.flagged) return advanceTrait(s, kind, needsRecording);
 
   if (kind === "exp2" && !s.flagged && w.status === "done" && w.closeReason !== "no_experience") {
     // 경험 3 제안 카드는 s.extraOffer만 보고 뜬다(public.ts) — 기록 정리(AI 호출, 느림)를 기다릴 필요가
@@ -384,7 +469,7 @@ export function applyRestatement(s: Session, action: "more" | "next") {
   if (action === "next") {
     w.status = "done";
     w.closeReason = "completed";
-    w.messages.push({ role: "assistant", content: CLOSING_HINT[kind], at });
+    w.messages.push({ role: "assistant", content: s.traitPath ? "이야기 잘 들었어요." : CLOSING_HINT[kind], at });
     logEvent(s, "window_closed", `${kind}:completed`);
   } else {
     w.messages.push({ role: "assistant", content: MORE_REPLY, at });

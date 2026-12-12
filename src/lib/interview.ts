@@ -5,6 +5,7 @@ import { LIMITS, MODELS } from "./config";
 import { addUsage, anthropic, cached, LlmRefusal, plain } from "./llm";
 import { interviewerStatus, interviewerSystem } from "./prompts";
 import { interviewerCandidates } from "./traits";
+import { needsRecallPush, partOf } from "./pipeline";
 import {
   COVERAGE_KEYS,
   COVERAGE_LABEL,
@@ -103,7 +104,11 @@ function toApiMessages(s: Session, kind: WindowKind): Anthropic.MessageParam[] {
   const out: Anthropic.MessageParam[] = [{ role: "user", content: "[대화 시작]" }];
   for (const m of msgs) {
     // 재진술 카드는 화면에서는 카드지만 AI에게는 자기가 한 정리로 보인다
-    out.push({ role: m.role, content: m.kind === "restatement" ? `(재진술 카드) ${m.content}` : m.content });
+    const content = m.kind === "restatement" ? `(재진술 카드) ${m.content}` : m.content;
+    const prev = out[out.length - 1];
+    // 첫 질문을 짧은 말풍선 여러 개로 보내므로, 같은 쪽 말이 이어지면 하나로 합친다
+    if (prev.role === m.role && typeof prev.content === "string") prev.content = `${prev.content}\n${content}`;
+    else out.push({ role: m.role, content });
   }
   return out;
 }
@@ -113,6 +118,11 @@ export async function interviewTurn(s: Session, kind: WindowKind): Promise<TurnR
   const isExp = isExpWindow(kind);
   const userTurns = w.messages.filter((m) => m.role === "user").length;
   let retryNote: string | undefined;
+  // v0.36(검사 세션): 인터뷰 1/2 안내. 후보는 인터뷰 1에서만 단서로 넘긴다. 회상을 더 도울지는 "아직 들은 경험이 없는 인터뷰 2의 첫 창"일 때만.
+  const trait = Boolean(s.traitPath) && isExp;
+  const part = trait ? partOf(s, kind) : undefined;
+  const push = trait ? needsRecallPush(s, kind) : kind === "exp2";
+  const guide = !trait ? undefined : part === 1 ? ("p1" as const) : push ? ("p2push" as const) : ("p2" as const);
 
   for (let attempt = 0; attempt < 3; attempt++) {
     const last = attempt === 2; // 마지막 시도에서는 확보 조건 때문에 대화가 막히지 않게 한다
@@ -127,7 +137,7 @@ export async function interviewTurn(s: Session, kind: WindowKind): Promise<TurnR
           ? { format: zodOutputFormat(isExp ? ExpTurnSchema : ValuesTurnSchema) }
           : { effort: "low" as const, format: zodOutputFormat(isExp ? ExpTurnSchema : ValuesTurnSchema) },
       system: [
-        cached(interviewerSystem(kind)),
+        cached(interviewerSystem(kind, guide)),
         plain(
           interviewerStatus({
             kind,
@@ -136,7 +146,7 @@ export async function interviewTurn(s: Session, kind: WindowKind): Promise<TurnR
             targets: s.targets,
             coverage: w.coverage,
             retryNote,
-            candidates: interviewerCandidates(s),
+            candidates: !trait || part === 1 ? interviewerCandidates(s) : undefined,
           }),
         ),
       ],
@@ -195,7 +205,7 @@ export async function interviewTurn(s: Session, kind: WindowKind): Promise<TurnR
     // ── 두 번째 경험이 없음: 서로 다른 회상 경로를 두 번 시도한 뒤(사용자 발화 3번째 이후)에만 ──
     if (parsed.finish === "no_experience") {
       // 경험 3은 참가자가 스스로 고른 창이라 "없어요"를 바로 받아들인다
-      if (kind === "exp2" && userTurns < LIMITS.minTurnsNoExperience && !last) {
+      if (push && userTurns < LIMITS.minTurnsNoExperience && !last) {
         retryNote =
           "첫 '없어요'를 바로 받아들이지 마세요. 서로 다른 회상 경로로 두 번 시도한 뒤(사용자가 세 번째로 없다고 한 뒤)에만 no_experience로 끝냅니다. finish를 none으로 하고 다른 회상 경로로 물어보세요.";
         continue;

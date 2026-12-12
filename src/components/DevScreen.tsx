@@ -63,6 +63,7 @@ function makeSession(state: ChatState, extra: ChatMessage[]): PublicSession {
     windowIndex: values ? 2 : state === "extra" ? 1 : 0,
     windowCount: 4,
     extraOffer: state === "extra",
+    part: null,
     awaitingAdvance: state === "closing" || state === "closing-error",
     pendingRestatement: state === "card",
     canProceed: state === "after-card",

@@ -41,11 +41,11 @@ export const AGE_BANDS = ["10대", "20대 초반", "20대 후반", "30대", "40�
 // 인터뷰 창 하나가 끝없이 길어지지 않게 하는 안전장치
 export const LIMITS = {
   // 사용자 발화가 이만큼 넘으면 AI에게 "슬슬 재진술로 정리하라"고 알린다
-  softUserTurns: { exp1: 24, exp2: 24, exp3: 24, hardship: 10, advice: 10 },
+  softUserTurns: { exp1: 24, exp2: 24, exp3: 24, exp4: 24, hardship: 10, advice: 10 },
   // 이만큼 넘으면 서버가 창을 강제로 닫는다
-  hardUserTurns: { exp1: 45, exp2: 45, exp3: 45, hardship: 22, advice: 22 },
+  hardUserTurns: { exp1: 45, exp2: 45, exp3: 45, exp4: 45, hardship: 22, advice: 22 },
   // AI가 너무 일찍 창을 닫지 못하게 하는 최소 사용자 발화 수
-  minUserTurns: { exp1: 4, exp2: 4, exp3: 4, hardship: 2, advice: 2 },
+  minUserTurns: { exp1: 4, exp2: 4, exp3: 4, exp4: 4, hardship: 2, advice: 2 },
   maxUserChars: 2500, // 메시지 하나의 최대 글자 수
   // 두 번째 경험이 "없다"로 끝나려면 서로 다른 회상 경로를 두 번 시도한 뒤여야 한다(사용자가 세 번째로 없다고 답한 뒤)
   minTurnsNoExperience: 3,

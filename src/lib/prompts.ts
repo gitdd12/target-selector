@@ -13,32 +13,48 @@ export const OPENING: Record<WindowKind, string> = {
     "재미있었거나 기억에 남는 또 다른 일 하나를 더 들려주세요.\n잘 안 떠오르면 꼭 위의 대상이 아니어도 돼요. 단순 취미나 아주 사소한 것이어도 괜찮으니, 머릿속에서 바로 떠오르는 걸 말해주세요. 정말 없으면 '없어요'라고 해도 돼요.",
   exp3:
     "재미있었거나 기억에 남는 또 다른 일 하나를 더 들려주세요.\n잘 안 떠오르면 꼭 위의 대상이 아니어도 돼요. 단순 취미나 아주 사소한 것이어도 괜찮으니, 머릿속에서 바로 떠오르는 걸 말해주세요. 정말 없으면 '없어요'라고 해도 돼요.",
+  exp4:
+    "재미있었거나 기억에 남는 또 다른 일 하나를 더 들려주세요.\n잘 안 떠오르면 꼭 위의 대상이 아니어도 돼요. 단순 취미나 아주 사소한 것이어도 괜찮으니, 머릿속에서 바로 떠오르는 걸 말해주세요. 정말 없으면 '없어요'라고 해도 돼요.",
   hardship: "가장 견디기 힘들었던 상황이나 싫었던 상황이 있었어요?",
   advice:
     "나랑 똑같은 상황에 있는 친구를 만났을 때, 해주고 싶은 조언은 뭐예요?\n(지금 본인이 겪고 있거나 겪었던 일·진로 고민을 떠올려서 편하게 답해줘도 돼요.)",
 };
 
-// 질문흐름 v0.35: 검사 1부로 만든 코어 후보가 있으면(인터뷰 화면 위에 떠 있음) 후보를 기억 단서로 쓰는 문구를 쓴다.
-// 경험 2는 "후보와 상관없이 시간 가는 줄 몰랐던 일"로 묻는다(성향으로는 못 찾는 대상·재능형 코어를 잡으려고).
-// 후보가 없으면(후보 만들기 실패) 위의 v0.34 문구를 그대로 쓴다.
-export const OPENING_WITH_CANDIDATES: Partial<Record<WindowKind, string>> = {
-  exp1:
-    "위의 코어 후보나 대상을 보고 떠오르는, 재미있었거나 기억에 남는 일 하나를 말해줘요.\n꼭 코어 후보와 관련된 일이 아니어도 돼요. 단순 취미나 아주 사소한 것이어도 괜찮으니, 머릿속에서 바로 떠오르는 걸 말해주세요. 정말 없으면 '없어요'라고 해도 돼요.",
-  exp2:
-    "이번에는 코어 후보와 상관없이, 시간 가는 줄 모르고 했던 일 하나를 들려주세요.\n단순 취미나 아주 사소한 것이어도 괜찮아요. 정말 없으면 '없어요'라고 해도 돼요.",
-  exp3:
-    "재미있었거나 기억에 남는 또 다른 일 하나를 더 들려주세요.\n단순 취미나 아주 사소한 것이어도 괜찮아요. 정말 없으면 '없어요'라고 해도 돼요.",
+// ── v0.36(검사부터 시작한 세션): 인터뷰 1 / 인터뷰 2 ─────────────────────
+// 인터뷰 1은 코어 후보·고른 대상과 관련된 경험, 인터뷰 2는 관련 없어도 되는 경험(성향으로 못 찾는 대상·재능형 코어를 잡으려고).
+// 같은 인터뷰 안에서는 경험 하나가 끝날 때마다 "또 있나요?"를 묻고 같은 대화 화면에서 이어 간다(경험마다 기록은 따로).
+// 첫 질문은 긴 글 한 덩어리 대신 짧은 말풍선 몇 개로 나눠 보낸다.
+export type InterviewPart = 1 | 2;
+export const PART_OPENINGS: Record<InterviewPart, { first: string[]; more: string[] }> = {
+  1: {
+    first: [
+      "이제 경험을 들어 볼게요.",
+      "위의 코어 후보나 고른 대상과 관련해서, 재미있었거나 기억에 남는 일 하나를 말해 주세요.",
+      "아주 사소한 일이어도 괜찮아요. 정말 없으면 '없어요'라고 해 주세요.",
+    ],
+    more: ["좋아요.", "코어 후보나 고른 대상과 관련된 또 다른 일 하나를 말해 주세요."],
+  },
+  2: {
+    first: [
+      "이번에는 위의 후보나 대상과 상관없어도 돼요.",
+      "시간 가는 줄 모르고 했던 일 하나를 들려주세요.",
+      "단순 취미나 사소한 일이어도 괜찮아요. 정말 없으면 '없어요'라고 해 주세요.",
+    ],
+    more: ["좋아요.", "시간 가는 줄 모르고 했던 또 다른 일 하나를 말해 주세요."],
+  },
 };
-
-export function openingFor(s: Session, kind: WindowKind): string {
-  return (s.traitCandidates && OPENING_WITH_CANDIDATES[kind]) || OPENING[kind];
-}
+// 경험 하나가 끝난 뒤 같은 인터뷰에서 더 들을지 묻는 말(아래에 [또 있어요] / [없어요] 버튼)
+export const MORE_QUESTION: Record<InterviewPart, string> = {
+  1: "코어 후보나 고른 대상과 관련해서 또 이야기할 경험이 있나요? 없으면 '없어요'를 눌러 주세요.",
+  2: "또 이야기하고 싶은 경험이 있나요? 없으면 '없어요'를 눌러 주세요.",
+};
 
 export const CLOSING_HINT: Record<WindowKind, string> = {
   exp1: "이야기 잘 들었어요. 다음 질문으로 넘어갈게요.",
   // 경험 2 뒤에는 "경험 하나 더 이야기하기 / 다음 질문으로 넘어가기" 선택 카드가 이어진다
   exp2: "이야기 잘 들었어요.",
   exp3: "이야기 잘 들었어요. 다음 질문으로 넘어갈게요.",
+  exp4: "이야기 잘 들었어요. 다음 질문으로 넘어갈게요.",
   hardship: "말해줘서 고마워요. 다음 질문으로 넘어갈게요.",
   advice: "이야기 잘 들었어요. 이제 지금까지 나눈 이야기를 정리해볼게요.",
 };
@@ -160,15 +176,35 @@ const WINDOW_GUIDE: Record<WindowKind, string> = {
   exp3: `## 지금 진행 중인 질문: 경험 3 (참가자가 원해서 연 추가 경험)
 이 창은 "경험 3" 하나만 다룹니다. 참가자가 경험을 하나 더 이야기하고 싶다고 골라서 열린 창입니다. 첫 질문은 이미 화면에 나갔습니다. 앞선 경험 1·2의 내용은 이 창에서는 알 수 없으니, 참가자가 언급하면 말한 만큼만 받아들이고 새로 캐묻지 않습니다.
 참가자가 스스로 고른 창이므로, 막상 떠오르는 게 없다고 하면 다시 캐묻지 말고 reply에 짧은 인사를 쓰고 finish를 "no_experience"로 설정합니다.`,
+  exp4: `## 지금 진행 중인 질문: 경험 4
+이 창은 경험 하나만 다룹니다. 첫 질문은 이미 화면에 나갔습니다. 막상 떠오르는 게 없다고 하면 다시 캐묻지 말고 reply에 짧은 인사를 쓰고 finish를 "no_experience"로 설정합니다.`,
   hardship: `## 지금 진행 중인 질문: 가장 견디기 힘들었던/싫었던 상황
 이 창은 이 질문 하나만 다룹니다. 첫 질문은 이미 화면에 나갔습니다(이 창에는 coverage가 없습니다). 보통 3~6번 주고받으면 충분하고, 충분한 답과 구체적인 장면 하나를 얻으면 restatement로 마무리합니다.`,
   advice: `## 지금 진행 중인 질문: 친구에게 해주고 싶은 조언
 이 창은 이 질문 하나만 다룹니다. 첫 질문은 이미 화면에 나갔고, 질문 속 "똑같은 상황"은 참가자가 지금 겪고 있거나 겪었던 일·진로 고민을 뜻한다고 이미 안내했습니다. 무슨 상황이냐고 되물으면 떠오르는 본인의 고민 하나를 골라 편하게 답해도 된다고 알려줍니다(이 창에는 coverage가 없습니다). 보통 3~6번 주고받으면 충분하고, 충분한 답을 얻으면 restatement로 마무리합니다.`,
 };
 
-/** 인터뷰어에게 주는 시스템 프롬프트. 앞(고정)은 캐시하고, 뒤(현재 상태)는 매번 바뀐다. */
-export function interviewerSystem(kind: WindowKind) {
-  return `${INTERVIEWER_COMMON}\n\n${isExpWindow(kind) ? EXP_PRINCIPLES : VALUES_PRINCIPLES}\n\n${WINDOW_GUIDE[kind]}`;
+// v0.36: 검사 세션의 경험 창 안내(창 번호가 아니라 인터뷰 1/2와 "처음 경험인지"로 정한다)
+const COMMON_EXP_WINDOW = "이 창은 경험 하나만 다룹니다. 첫 질문은 이미 화면에 나갔으니 참가자의 첫 답부터 이어서 진행합니다. 같은 인터뷰의 앞선 경험이 화면 위쪽에 보일 수 있지만 당신에게는 보이지 않습니다. 참가자가 앞의 경험을 언급하면 말한 만큼만 받아들이고 새로 캐묻지 않습니다. 이 경험을 다 받으면 restatement로 정리합니다. 다른 경험이 더 있는지는 화면이 따로 묻습니다.";
+const PART_GUIDE = {
+  p1: `## 지금 진행 중인 질문: 인터뷰 1 (코어 후보·고른 대상과 관련된 경험)
+${COMMON_EXP_WINDOW}
+첫 질문은 "위의 코어 후보나 고른 대상과 관련해서 재미있었거나 기억에 남는 일"을 물었습니다. 참가자가 떠오르는 게 없다고 하면 억지로 캐묻지 말고 reply에 짧은 인사를 쓰고 finish를 "no_experience"로 설정합니다(다음에는 관련 없어도 되는 경험을 묻는 인터뷰 2로 넘어갑니다).`,
+  p2push: `## 지금 진행 중인 질문: 인터뷰 2 (후보·대상과 관련 없어도 되는 경험)
+${COMMON_EXP_WINDOW}
+첫 질문은 "후보나 대상과 상관없이 시간 가는 줄 모르고 했던 일"을 물었습니다. 이 창에서는 코어 후보를 단서로 쓰지 않고, 가르는 질문도 하지 않습니다.
+아직 들은 경험이 하나도 없습니다. 첫 "없어요"를 바로 받지 말고 서로 다른 방향으로 두 번까지 떠올리게 돕습니다. 그래도 세 번째로 없다고 하면 억지로 만들어내게 하지 말고 reply에 짧은 인사를 쓰고 finish를 "no_experience"로 설정합니다.`,
+  p2: `## 지금 진행 중인 질문: 인터뷰 2 (후보·대상과 관련 없어도 되는 경험)
+${COMMON_EXP_WINDOW}
+이 창에서는 코어 후보를 단서로 쓰지 않고, 가르는 질문도 하지 않습니다. 참가자가 떠오르는 게 없다고 하면 다시 캐묻지 말고 reply에 짧은 인사를 쓰고 finish를 "no_experience"로 설정합니다.`,
+} as const;
+export type PartGuide = keyof typeof PART_GUIDE;
+
+/** 인터뷰어에게 주는 시스템 프롬프트. 앞(고정)은 캐시하고, 뒤(현재 상태)는 매번 바뀐다.
+ * guide가 있으면(검사 세션) 창 번호별 안내 대신 인터뷰 1/2 안내를 쓴다. */
+export function interviewerSystem(kind: WindowKind, guide?: PartGuide) {
+  const g = guide && isExpWindow(kind) ? PART_GUIDE[guide] : WINDOW_GUIDE[kind];
+  return `${INTERVIEWER_COMMON}\n\n${isExpWindow(kind) ? EXP_PRINCIPLES : VALUES_PRINCIPLES}\n\n${g}`;
 }
 
 export function interviewerStatus(opts: {
@@ -289,7 +325,8 @@ function windowDump(s: Session, k: WindowKind): string {
 export function judgeUser(s: Session): string {
   const parts: string[] = [];
   for (const k of EXP_WINDOWS) {
-    if (k === "exp3" && (!s.windows.exp3 || s.windows.exp3.closeReason === "declined")) continue; // 경험 3을 고르지 않음
+    const wk = s.windows[k];
+    if (!wk || wk.status === "pending" || wk.closeReason === "declined") continue; // 열지 않은 경험 창
     parts.push(
       `## ${WINDOW_LABEL[k]} (experience_id=${EXP_WINDOWS.indexOf(k) + 1})\n### 분석 기록\n${JSON.stringify(s.records[k] ?? "(기록 없음: 건너뜀)", null, 1)}\n### 사용자 원문 대화\n${windowDump(s, k)}`,
     );
@@ -297,7 +334,7 @@ export function judgeUser(s: Session): string {
   for (const k of ["hardship", "advice"] as const) {
     parts.push(`## ${WINDOW_LABEL[k]} (참고: 코어 근거로 쓰지 않음)\n${JSON.stringify(s.records[k] ?? "(없음)", null, 1)}`);
   }
-  return `${parts.join("\n\n")}\n\n위 기록으로 확정 코어를 판정하세요. basis_experiences에는 experience_id(1, 2, 3)를 넣습니다.`;
+  return `${parts.join("\n\n")}\n\n위 기록으로 확정 코어를 판정하세요. basis_experiences에는 experience_id(1~4)를 넣습니다.`;
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -375,7 +412,7 @@ ${JSON.stringify({ ...final, candidates: shownCandidates(final) }, null, 1)}
 ${exploreText(s)}
 
 ## 경험별 분석 기록 (values_signal은 가치관 신호 — 코어 근거로 안 씀)
-${JSON.stringify({ exp1: s.records.exp1 ?? null, exp2: s.records.exp2 ?? null, ...(s.records.exp3 ? { exp3: s.records.exp3 } : {}) }, null, 1)}
+${JSON.stringify(Object.fromEntries(EXP_WINDOWS.filter((k, i) => i < 2 || s.records[k]).map((k) => [k, s.records[k] ?? null])), null, 1)}
 
 ## 사용자 원문
 ${userQuotes}

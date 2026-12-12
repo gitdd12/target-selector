@@ -1,5 +1,5 @@
 import { json, withSession } from "@/lib/api";
-import { logEvent, startWindow } from "@/lib/pipeline";
+import { logEvent, startInterview } from "@/lib/pipeline";
 import { toPublic } from "@/lib/public";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -28,7 +28,7 @@ export async function POST(req: Request, { params }: Ctx) {
       if (!s.traitPath) s.traitPath = "interview_first";
       logEvent(s, "path_chosen", `interview (${s.traitPath})`);
       s.phase = "interview";
-      startWindow(s, "exp1");
+      startInterview(s);
       return json(toPublic(s));
     }
     return json({ error: "bad_request" }, 400);

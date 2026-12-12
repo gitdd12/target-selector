@@ -202,7 +202,7 @@ export default function SessionApp({ id }: { id: string }) {
   if (s.phase === "interview") {
     return (
       <Chat
-        key={s.currentWindow}
+        key={s.part ? `part${s.part}` : s.currentWindow}
         session={s}
         onSend={send}
         onRestatement={restate}

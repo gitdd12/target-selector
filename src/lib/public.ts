@@ -1,6 +1,6 @@
 import type { ChatMessage, Phase, ResultFeedback, Session, Target, WindowKind } from "./types";
 import { publicTrait, type PublicTrait } from "./traits";
-import { WINDOW_ORDER, isExpWindow } from "./types";
+import { EXP_WINDOWS, WINDOW_ORDER, isExpWindow } from "./types";
 
 // 화면에 내려보내는 세션 모습. 분석 기록·결과지 초안·유명인 사례는 참가자에게 절대 내려보내지 않는다
 // (결과지는 운영자 검토 후 이메일로만 나간다).
@@ -11,7 +11,8 @@ export interface PublicSession {
   currentWindow: WindowKind;
   windowIndex: number; // 0부터
   windowCount: number; // 4개(경험 3을 고르면 5개)
-  extraOffer: boolean; // 경험 2 뒤 "경험 하나 더 이야기하기" 선택 카드를 보여줄 때
+  extraOffer: boolean; // 경험 2 뒤 "경험 하나 더 이야기하기" 선택 카드를 보여줄 때(검사 세션은 "또 있나요?" 빠른 답 버튼)
+  part: 1 | 2 | null; // 검사 세션의 인터뷰 1/2(경험 창이 아니거나 예전 세션이면 null)
   awaitingAdvance: boolean; // 창이 끝났고 다음으로 넘어가기를 기다리는 중
   pendingRestatement: boolean; // 재진술 카드가 떠 있고 버튼을 기다리는 중
   canProceed: boolean; // 카드를 한 번 본 뒤라 "다음 질문으로 넘어가기"를 언제든 누를 수 있음
@@ -29,8 +30,19 @@ export interface PublicSession {
   feedback: ResultFeedback | null;
 }
 
+/** 검사 세션: 같은 인터뷰(1 또는 2)의 경험 창 대화를 이어 붙여 하나의 대화처럼 보여준다(기록은 창마다 따로). */
+function partMessages(s: Session): ChatMessage[] {
+  const cur = s.currentWindow;
+  if (!s.traitPath || !isExpWindow(cur)) return s.windows[cur].messages;
+  const part = s.expParts?.[cur] ?? 1;
+  return EXP_WINDOWS.filter((k) => (s.expParts?.[k] ?? 0) === part && s.windows[k] && s.windows[k].status !== "pending").flatMap(
+    (k) => s.windows[k].messages,
+  );
+}
+
 export function toPublic(s: Session): PublicSession {
   const w = s.windows[s.currentWindow];
+  const part = s.traitPath && isExpWindow(s.currentWindow) ? (s.expParts?.[s.currentWindow] ?? 1) : null;
   const showTargets = isExpWindow(s.currentWindow);
   // 진행 표시: 경험 3을 고른 사람만 5단계, 나머지는 4단계
   const order = WINDOW_ORDER.filter((k) => k !== "exp3" || s.extraOffer === "yes");
@@ -39,13 +51,14 @@ export function toPublic(s: Session): PublicSession {
     phase: s.phase,
     finalizeStep: s.finalizeStep,
     currentWindow: s.currentWindow,
-    windowIndex: Math.max(0, order.indexOf(s.currentWindow)),
-    windowCount: order.length,
+    windowIndex: part ? part - 1 : Math.max(0, order.indexOf(s.currentWindow)),
+    windowCount: part ? 2 : order.length,
+    part,
     extraOffer: s.phase === "interview" && s.extraOffer === "pending",
     awaitingAdvance: s.phase === "interview" && (w.status === "done" || w.status === "skipped") && !w.recorded,
     pendingRestatement: Boolean(w.pendingRestatement),
     canProceed: Boolean(w.restatedOnce) && !w.pendingRestatement && w.status === "active",
-    messages: w.messages,
+    messages: partMessages(s),
     targets: s.targets && showTargets ? s.targets.survivors : null,
     emailSubmitted: s.emailSubmitted,
     situation: s.situation ?? null,
@@ -53,7 +66,10 @@ export function toPublic(s: Session): PublicSession {
     candidatesPending: Boolean(s.trait && !s.traitCandidates && !s.traitCandidatesError),
     candidatesError: Boolean(s.trait && !s.traitCandidates && s.traitCandidatesError),
     traitPath: s.traitPath ?? null,
-    cueCandidates: s.traitCandidates && showTargets ? s.traitCandidates.candidates.map((c) => c.core) : null,
+    cueCandidates:
+      s.traitCandidates && showTargets
+        ? s.traitCandidates.candidates.map((c, i) => s.traitFraming?.cards[i]?.core || c.core) // 요약판과 같은 화면용 문장
+        : null,
     resultReady: s.phase === "complete" && Boolean(s.report) && Boolean(s.published),
     feedback: s.feedback ?? null,
   };

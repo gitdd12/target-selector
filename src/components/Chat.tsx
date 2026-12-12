@@ -128,11 +128,11 @@ export default function Chat({
             <div className="fill" style={{ width: `${pct}%` }} />
           </div>
           <div className="meta">
-            질문 {session.windowIndex + 1} / {session.windowCount}
+            {session.part ? `인터뷰 ${session.part} / 2` : `질문 ${session.windowIndex + 1} / ${session.windowCount}`}
           </div>
         </div>
         {session.cueCandidates && session.cueCandidates.length > 0 && (
-          <details className="targets-bar cands-bar" open={session.currentWindow === "exp1"}>
+          <details className="targets-bar cands-bar" open={session.part ? session.part === 1 : session.currentWindow === "exp1"}>
             <summary>검사로 본 나의 코어 후보</summary>
             <ol>
               {session.cueCandidates.map((c) => (
@@ -189,7 +189,17 @@ export default function Chat({
               </div>
             ),
           )}
-          {offer && (
+          {offer && session.part && (
+            <div className="quick-replies fade-in">
+              <button className="qr" disabled={choosing} onClick={() => chooseExtra("yes")}>
+                또 있어요
+              </button>
+              <button className="qr" disabled={choosing} onClick={() => chooseExtra("no")}>
+                없어요
+              </button>
+            </div>
+          )}
+          {offer && !session.part && (
             <div className="restate-card fade-in">
               <div className="restate-label">경험 하나 더</div>
               <div className="restate-text">더 이야기하고 싶은 경험이 있으면 하나 더 들려주세요. 없으면 다음 질문으로 넘어가도 돼요.</div>
@@ -232,7 +242,7 @@ export default function Chat({
           </div>
         ) : pending || offer ? (
           <div className="q-sub" style={{ textAlign: "center", margin: "6px 0" }}>
-            위 카드에서 골라주세요
+            {offer && session.part ? "위 버튼에서 골라주세요" : "위 카드에서 골라주세요"}
           </div>
         ) : (
           <>

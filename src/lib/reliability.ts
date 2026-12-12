@@ -1,4 +1,4 @@
-import type { Session } from "./types";
+import { EXP_WINDOWS, type Session } from "./types";
 
 // 신뢰도 기준(스펙 "확정의 실제 조건"의 무게 신호 세 가지, 질문흐름 v0.34): 두 개 이상 충족하면 확정이고, 그 개수로 등급을 나눈다.
 //   2개 = 중, 3개 = 상 (신호가 네 개였던 v0.33까지의 세션은 저장된 등급 "최상"이 그대로 보인다)
@@ -44,7 +44,7 @@ export function computeReliability(s: Session): Reliability[] {
       return { grade: gradeOf(keys.length), met: keys.map((k) => SIGNAL_LABEL[k]), quotes: keys.map((k) => found.get(k) ?? "") };
     }
     for (const n of f?.basis_experiences ?? []) {
-      const rec = n === 1 ? s.records.exp1 : n === 2 ? s.records.exp2 : n === 3 ? s.records.exp3 : undefined;
+      const rec = n >= 1 && n <= EXP_WINDOWS.length ? s.records[EXP_WINDOWS[n - 1]] : undefined;
       for (const k of Object.keys(SIGNAL_LABEL) as SignalKey[]) {
         if (found.has(k)) continue;
         const sig = rec?.weight_signals?.[k];

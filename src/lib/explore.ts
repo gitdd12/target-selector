@@ -6,7 +6,7 @@
 // 칸은 코어 후보 → 중 코어 → 상 코어 순서로 채운다. 상 코어가 있으면 탐색을 최소 1칸 남긴다(진로 탐색이 원래 목적이라서).
 import { exploreCandidates } from "./jobfinder";
 import { SIGNAL_LABEL, type SignalKey } from "./reliability";
-import type { FinalJudgment, Session } from "./types";
+import { EXP_WINDOWS, type FinalJudgment, type Session } from "./types";
 
 export const EXPLORE_SLOTS = 3;
 export const MAX_CANDIDATES = 2;
@@ -39,7 +39,7 @@ export function coreSignalCount(s: Session, i: number): number {
   if (c.signals) return signalCount(c.signals);
   const met = new Set<SignalKey>();
   for (const n of c.basis_experiences) {
-    const rec = n === 1 ? s.records.exp1 : n === 2 ? s.records.exp2 : n === 3 ? s.records.exp3 : undefined;
+    const rec = n >= 1 && n <= EXP_WINDOWS.length ? s.records[EXP_WINDOWS[n - 1]] : undefined;
     for (const k of Object.keys(SIGNAL_LABEL) as SignalKey[]) if (rec?.weight_signals?.[k]?.present) met.add(k);
   }
   return met.size;

@@ -46,15 +46,17 @@ export const SITUATION_SHORT: Record<Situation, string> = {
 // 경험 3은 선택이다(v0.32): 경험 2가 끝나면 참가자가 "경험 하나 더 이야기하기"를 고를 때만 연다. 로직은 경험 2와 같다.
 // hardship·advice는 2026-10-03부터 안 쓴다(§35) — 가치관 신호는 경험 1~3 안에서 ExperienceFields.values_signal로 받는다.
 // 타입·기록은 예전 세션 호환을 위해 남겨둔다(WINDOW_ORDER에서만 뺌, 새 세션은 이 두 창을 절대 열지 않는다).
-export type WindowKind = "exp1" | "exp2" | "exp3" | "hardship" | "advice";
-export const WINDOW_ORDER: WindowKind[] = ["exp1", "exp2", "exp3"];
-export const EXP_WINDOWS = ["exp1", "exp2", "exp3"] as const;
+// v0.36(검사부터 시작한 세션): 경험 창은 최대 4개. 인터뷰 1(후보·대상 관련)과 인터뷰 2(관련 없어도 됨)에 나눠 쓴다(Session.expParts).
+export type WindowKind = "exp1" | "exp2" | "exp3" | "exp4" | "hardship" | "advice";
+export const WINDOW_ORDER: WindowKind[] = ["exp1", "exp2", "exp3", "exp4"];
+export const EXP_WINDOWS = ["exp1", "exp2", "exp3", "exp4"] as const;
 export type ExpWindow = (typeof EXP_WINDOWS)[number];
 export const isExpWindow = (k: WindowKind): k is ExpWindow => (EXP_WINDOWS as readonly string[]).includes(k);
 export const WINDOW_LABEL: Record<WindowKind, string> = {
   exp1: "경험 1",
   exp2: "경험 2",
   exp3: "경험 3",
+  exp4: "경험 4",
   hardship: "견디기 힘들었던 상황",
   advice: "친구에게 해줄 조언",
 };
@@ -470,6 +472,7 @@ export interface Session {
     exp1?: ExperienceFields;
     exp2?: ExperienceFields;
     exp3?: ExperienceFields;
+    exp4?: ExperienceFields;
     hardship?: ValuesFields;
     advice?: ValuesFields;
   };
@@ -489,7 +492,10 @@ export interface Session {
   publishedAt?: string;
   approvedCelebs?: number[];
   // 경험 2가 끝난 뒤 "경험 하나 더 이야기하기" 선택: pending(버튼을 기다림) / yes(경험 3 창을 엶) / no(건너뜀)
+  // v0.36(검사 세션): 경험 하나가 끝날 때마다 "또 있나요?"를 묻는 데도 쓴다(pending일 때 [또 있어요]/[없어요] 버튼)
   extraOffer?: "pending" | "yes" | "no";
+  // v0.36: 경험 창마다 인터뷰 1(코어 후보·고른 대상과 관련된 경험)인지 2(관련 없어도 되는 경험)인지
+  expParts?: Partial<Record<ExpWindow, 1 | 2>>;
   // 인터뷰가 끝난 뒤 참가자가 고른 현재 상태. 결과지의 "직접 해 보기"가 이 선택에 맞춰진다.
   situation?: Situation;
   // 이메일은 대화 기록과 분리해 저장한다(store의 contacts). 여기에는 받았는지 여부만 둔다.

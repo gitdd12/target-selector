@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { callJson, cached } from "./llm";
-import type { Behavior, Session } from "./types";
+import { EXP_WINDOWS, type Behavior, type Session } from "./types";
 
 export interface OccupationEssence {
   soc: string;
@@ -159,7 +159,7 @@ Work Context(근무 환경, 1~5, 높을수록 그 요소가 강하거나 자주 
 
 // 가치관 원문(경험 1~3 안에서 받은 values_signal, §35). 하나도 없으면 가치관 판정은 건너뛴다(§32).
 function valuesBlock(s?: Session): string {
-  const lines = [s?.records.exp1?.values_signal, s?.records.exp2?.values_signal, s?.records.exp3?.values_signal].filter(Boolean);
+  const lines = EXP_WINDOWS.map((k) => s?.records[k]?.values_signal).filter(Boolean);
   if (!lines.length) return "";
   return `\n\n## 이 사람의 가치관(참고 — 모든 직업 판정에 똑같이 적용)\n${lines.map((l) => `- ${l}`).join("\n")}`;
 }
