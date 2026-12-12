@@ -201,16 +201,25 @@ export async function deriveCandidates(s: Session): Promise<CoreCandidates> {
   return out;
 }
 
-// ── 요약판 문구(v0.5, 별도 호출): 한 줄 요약, 후보마다 일상 장면·직업 예시·잘 맞는/힘든 자리 ──
+// ── 요약판 문구(v0.5, 별도 호출): 후보마다 고른 대상에서 든 예 2줄 + 화면용 코어 문장 + O*NET 직업 예시 + 잘 맞는/힘든 자리 ──
+// 직업 예시는 O*NET 916개 직업(한국어 이름 + 한 줄 설명) 목록 안에서만 고르게 한다(이름을 지어내지 않게).
+// 목록은 시스템 프롬프트에 넣고 캐시해서, 사람마다 드는 비용은 캐시 읽기 값만 든다.
 export const FramingSchema = z.object({
-  headline: z.string().describe("후보들에 공통으로 흐르는 행동을 25~40자의 '~하는 사람' 꼴 한 문장으로"),
   cards: z
     .array(
       z.object({
-        moment: z.string().describe("그 행동이 일상에서 드러나는 구체적인 장면 한 문장('~한다' 끝)"),
+        examples: z
+          .array(
+            z.object({
+              object: z.string().describe("참가자가 고른 대상 이름 그대로"),
+              text: z.string().describe("그 대상에서 이 행동이 드러나는 구체적인 예(명사구, 6~16자). 예: 합계가 안 맞는 엑셀"),
+            }),
+          )
+          .describe("정확히 2개. 가능하면 서로 다른 대상"),
+        core: z.string().describe("화면용 코어 문장(해요체, 15~30자). 대상 없이 동작 + 마음. 예: 틀린 데를 찾아 고쳐 놔야 직성이 풀려요"),
         jobs: z
-          .array(z.object({ object: z.string().describe("참가자가 고른 대상 이름 그대로, 잘 안 이어지면 빈 문자열"), title: z.string() }))
-          .describe("2~3개"),
+          .array(z.object({ soc: z.string().describe("직업 목록의 코드 그대로"), object: z.string().describe("이 직업이 다루는, 참가자가 고른 대상 이름. 없으면 빈 문자열") }))
+          .describe("직업 목록 안에서 2~3개"),
         good: z.string().describe("잘 맞는 자리 15~25자"),
         bad: z.string().describe("힘든 자리 15~25자"),
       }),
@@ -218,6 +227,22 @@ export const FramingSchema = z.object({
     .describe("후보와 같은 순서, 같은 개수"),
 });
 export type Framing = z.infer<typeof FramingSchema>;
+
+interface JobRow {
+  soc: string;
+  name: string;
+  desc: string;
+}
+let jobCache: JobRow[] | null = null;
+function jobRows(): JobRow[] {
+  if (jobCache) return jobCache;
+  const dir = path.join(process.cwd(), "data", "onet31");
+  const ess = JSON.parse(fs.readFileSync(path.join(dir, "occupation_essence.json"), "utf8")) as { soc: string; name: string }[];
+  const ko = JSON.parse(fs.readFileSync(path.join(dir, "occupations_ko.json"), "utf8")) as Record<string, { name: string; desc: string }>;
+  jobCache = ess.map((x) => ({ soc: x.soc, name: ko[x.soc]?.name ?? x.name, desc: ko[x.soc]?.desc ?? "" }));
+  return jobCache;
+}
+const jobListText = () => jobRows().map((j) => `${j.soc} | ${j.name} | ${j.desc}`).join("\n");
 
 export function framingUser(c: CoreCandidates, objects: string[]): string {
   const L = ["## 코어 후보"];
@@ -232,8 +257,21 @@ export function framingUser(c: CoreCandidates, objects: string[]): string {
 
 async function frameCandidates(s: Session, c: CoreCandidates): Promise<Framing> {
   const objects = s.trait ? keptTargets(s.trait).map((t) => t.name.replace(/\s*\(.*\)$/, "")) : [];
-  const out = await callJson("framer", FramingSchema, [cached(loadDocs().framing)], framingUser(c, objects), s, 4000);
-  out.cards = out.cards.slice(0, c.candidates.length).map((x) => ({ ...x, jobs: x.jobs.slice(0, 3) }));
+  const out = await callJson(
+    "framer",
+    FramingSchema,
+    [cached(`${loadDocs().framing}\n\n# 직업 목록 (코드 | 이름 | 하는 일)\n${jobListText()}`)],
+    framingUser(c, objects),
+    s,
+    6000,
+  );
+  const known = new Set(jobRows().map((j) => j.soc));
+  out.cards = out.cards.slice(0, c.candidates.length).map((x) => ({
+    ...x,
+    examples: x.examples.slice(0, 2),
+    // 목록에 없는 코드(지어낸 직업)는 버린다
+    jobs: x.jobs.filter((j, i, a) => known.has(j.soc) && a.findIndex((y) => y.soc === j.soc) === i).slice(0, 3),
+  }));
   return out;
 }
 
@@ -295,11 +333,11 @@ export async function runDerive(sessionId: string) {
 
 // ── 화면용(참가자에게 보여도 되는 것만) ───────────────────────
 export interface PublicTrait {
-  headline: string | null; // 요약판 문구가 없으면 null(후보만 보여준다)
+  framed: boolean; // 요약판 문구가 있으면 true(없으면 후보 문장만 보여준다)
   candidates: {
-    core: string;
+    core: string; // 화면용 코어 문장(문구가 없으면 지시문의 후보 문장)
     chips: string[];
-    moment: string | null;
+    examples: { object: string; text: string }[];
     jobs: { object: string; title: string }[];
     good: string | null;
     bad: string | null;
@@ -322,12 +360,14 @@ export function publicTrait(s: Session): PublicTrait | null {
   const c = s.traitCandidates;
   const f = s.traitFraming;
   return {
-    headline: f?.headline ?? null,
+    framed: Boolean(f),
     candidates: c.candidates.map((x, i) => ({
-      core: x.core,
+      core: f?.cards[i]?.core || x.core,
       chips: x.evidence_axes.map(chipLabel),
-      moment: f?.cards[i]?.moment ?? null,
-      jobs: f?.cards[i]?.jobs ?? [],
+      examples: f?.cards[i]?.examples ?? [],
+      jobs: (f?.cards[i]?.jobs ?? [])
+        .map((j) => ({ object: j.object, title: jobRows().find((r) => r.soc === j.soc)?.name ?? "" }))
+        .filter((j) => j.title),
       good: f?.cards[i]?.good ?? null,
       bad: f?.cards[i]?.bad ?? null,
     })),

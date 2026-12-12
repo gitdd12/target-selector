@@ -160,81 +160,123 @@ export function SummaryView({
       </div>
     );
   }
-  const conds: [string, string[]][] = [
-    ["꼭 있으면 좋은 것", t.conditions.need],
-    ["피하면 좋은 것", t.conditions.avoid],
-    ["잘 견디는 것", t.conditions.tolerate],
-  ];
+  const shortName = (n: string) => n.replace(/\s*\(.*\)$/, "");
   return (
     <div className="app fade-in summary">
       <div className="eyebrow">검사 결과 · 시험판</div>
-      <h2 className="sum-h">나의 코어 후보</h2>
-      <ol className="cand-list">
-        {t.candidates.map((c, i) => (
-          <li key={i} className="cand">
-            <div className="core">{c.core}</div>
-            <div className="chips-row">
-              <span className="lbl">근거 성향</span>
-              {c.chips.map((x) => (
-                <span className="tchip" key={x}>
-                  {x}
-                </span>
-              ))}
-            </div>
-          </li>
+      <h1 className="sum-title">나의 코어 후보</h1>
+      <div className="q-sub" style={{ marginTop: 6 }}>
+        성향 52문항으로 본 방향이에요. 아래 후보 중 어느 쪽이 진짜 나인지는 인터뷰로 확정해요.
+      </div>
+      <div className="obj-row">
+        {t.objects.map((o) => (
+          <span className="obj-chip" key={o.name}>
+            {o.name}
+          </span>
         ))}
-      </ol>
-      <div className="q-note" style={{ marginTop: 8 }}>
-        성격 점수로 본 방향이에요. 인터뷰를 하면 실제 경험으로 더 구체적인 코어를 찾아요.
       </div>
 
-      <h2 className="sum-h">이런 환경에서 유리해요</h2>
-      <div className="cond-grid">
-        {conds
-          .filter(([, xs]) => xs.length > 0)
-          .map(([label, xs]) => (
-            <div className="cond" key={label}>
-              <div className="lbl">{label}</div>
-              <ul>
-                {xs.map((x) => (
-                  <li key={x}>{x}</li>
+      <div className="cand-cards">
+        {t.candidates.map((c, i) => (
+          <article className="ccard" key={i}>
+            <div className="ccard-head">
+              <span className="n">후보 {i + 1}</span>
+              <span className="pend">아직 확정 아님</span>
+            </div>
+            {c.examples.length > 0 && (
+              <ul className="exs">
+                {c.examples.map((x) => (
+                  <li key={x.object + x.text}>
+                    <i className="otag">{shortName(x.object)}</i>
+                    <span>{x.text}</span>
+                  </li>
                 ))}
               </ul>
-            </div>
-          ))}
+            )}
+            <p className={`cline${c.examples.length > 0 ? "" : " solo"}`}>
+              <span className="cl">코어 :</span>
+              <strong>{c.core}</strong>
+            </p>
+            {c.jobs.length > 0 && (
+              <>
+                <div className="sec">이런 일에서 쓰여요 (예시)</div>
+                <div className="jobs">
+                  {c.jobs.map((j) => (
+                    <div className="job" key={j.title}>
+                      {j.object && <span className="o">{shortName(j.object)}</span>}
+                      <b>{j.title}</b>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+            {(c.good || c.bad) && (
+              <div className="fit">
+                {c.good && (
+                  <div className="g">
+                    <span>잘 맞는 자리</span>
+                    {c.good}
+                  </div>
+                )}
+                {c.bad && (
+                  <div className="b">
+                    <span>힘든 자리</span>
+                    {c.bad}
+                  </div>
+                )}
+              </div>
+            )}
+          </article>
+        ))}
       </div>
 
-      <h2 className="sum-h">끌리는 대상</h2>
-      <div className="targets-bar" style={{ marginTop: 0 }}>
-        <div className="row">
-          {t.objects.map((o) => (
-            <span className="tag" key={o.name}>
-              {o.name}
-            </span>
-          ))}
+      <div className="lock-card">
+        <div className="lock-blur" aria-hidden>
+          <div className="eyebrow">나의 진짜 코어</div>
+          <div className="lock-line" />
+          <div className="lock-line short" />
+          <div className="lock-rows">
+            <i />
+            <i />
+            <i />
+            <i />
+          </div>
+        </div>
+        <div className="lock-over">
+          <b>진짜 코어와 맞는 직업 목록</b>
+          <span>실제 경험 이야기 2개로 확정하고, 직업 916개 중에서 맞는 일을 찾아 드려요</span>
         </div>
       </div>
-
-      <details className="trait-detail">
-        <summary>내 성향 조각 자세히 보기</summary>
-        <Bars bars={t.bars} />
-      </details>
-
-      <div style={{ height: 22 }} />
       <button
-        className="btn-primary"
+        className="cta-big"
         disabled={busy}
         onClick={() => {
           setBusy(true);
           onInterview().finally(() => setBusy(false));
         }}
       >
-        {busy ? "준비 중…" : "인터뷰로 진짜 코어와 맞는 직업 찾기"}
+        {busy ? "준비 중…" : "인터뷰로 확정하기"}
+        <small>경험 이야기 2개 · 약 15분</small>
       </button>
-      <div className="q-note" style={{ textAlign: "center" }}>
-        경험 이야기 2개 · 15~20분
-      </div>
       {error && <div className="error-text">{error}</div>}
+
+      <details className="trait-detail">
+        <summary>내 성향 조각 자세히 보기</summary>
+        {t.candidates.map((c, i) => (
+          <div className="chips-row" key={i}>
+            <span className="lbl">후보 {i + 1} 근거 성향</span>
+            {c.chips.map((x) => (
+              <span className="tchip" key={x}>
+                {x}
+              </span>
+            ))}
+          </div>
+        ))}
+        <Bars bars={t.bars} />
+        {t.conditions.tolerate.length > 0 && (
+          <div className="q-note">잘 견디는 것: {t.conditions.tolerate.join(", ")}</div>
+        )}
+      </details>
     </div>
   );
 }
