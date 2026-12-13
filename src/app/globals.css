@@ -408,3 +408,20 @@ details.more dd{margin:0}
 .confirm-box p{margin:0;font-size:15px;line-height:1.6;color:var(--ink-soft)}
 .confirm-box p b{color:var(--ink)}
 .confirm-box .cta-big small{display:block;margin-top:3px;font-size:13px;font-weight:500;opacity:.75}
+.rh-slot.env{background:#fff;border:1.5px solid var(--line)}
+.rh-slot.env .rh-bullets li{font-size:15px;font-weight:650}
+.rh-slot.env .rh-bullets li.avoid{color:var(--ink-soft)}
+.rh-slot.env .rh-bullets li.avoid::before{content:"✕";font-size:11px;top:3px}
+/* 환경 칸이 생겨 첫 화면에 다 들어가도록 촘촘하게(2026-12-13) */
+.rhero .sum-title{font-size:28px;margin-bottom:10px}
+.rh-slot{padding:10px 14px 11px}
+.rh-label{font-size:12.5px;margin-bottom:5px}
+.rh-op{padding:4px 0;font-size:16px}
+.rh-bullets{gap:3px}
+.rh-bullets li{font-size:15px}
+.rh-slot.env .rh-bullets li{font-size:14.5px}
+.rh-obj{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
+.rh-fit{padding:11px 14px 9px}
+.rh-fit li{padding:7px 0}
+.rh-job{font-size:17.5px}
+.rh-job small{font-size:12.5px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
