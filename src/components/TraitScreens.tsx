@@ -171,24 +171,6 @@ export function SummaryView({
       <section className="rhero">
         <div className="eyebrow">검사 결과 · 시험판</div>
         <h1 className="sum-title">당신의 결과지</h1>
-        {(t.conditions.need.length > 0 || t.conditions.avoid.length > 0) && (
-          <>
-            <div className="rh-slot env">
-              <span className="rh-label">환경</span>
-              <ul className="rh-bullets">
-                {t.conditions.need.slice(0, 2).map((x) => (
-                  <li key={"n" + x}>{x}</li>
-                ))}
-                {t.conditions.avoid.slice(0, 1).map((x) => (
-                  <li key={"a" + x} className="avoid">
-                    {x}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <span className="rh-op">×</span>
-          </>
-        )}
         <div className="rh-slot dark">
           <span className="rh-label">코어 후보</span>
           {t.candidates.length > 1 ? (
@@ -210,6 +192,26 @@ export function SummaryView({
             ))}
           </ul>
         </div>
+        {(t.conditions.need.length > 0 || t.conditions.avoid.length > 0) && (
+          <>
+            <span className="rh-op">×</span>
+            <div className="rh-slot env">
+              <span className="rh-label">환경</span>
+              <ul className="rh-env">
+                {t.conditions.need.slice(0, 2).map((x) => (
+                  <li key={"n" + x} className="good">
+                    {x}
+                  </li>
+                ))}
+                {t.conditions.avoid.slice(0, 1).map((x) => (
+                  <li key={"a" + x} className="avoid">
+                    {x}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </>
+        )}
         {t.fit.length > 0 && (
           <>
             <span className="rh-op">=</span>
