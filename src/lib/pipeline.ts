@@ -1,5 +1,6 @@
 import { cached, callJson } from "./llm";
 import { jobsStep, jobWorkSummary } from "./jobfinder";
+import { recordJobOverlap } from "./traits";
 import { computeReliability } from "./reliability";
 import { explorePlan, shownCandidates } from "./explore";
 import { ConflictError, getStore, save } from "./store";
@@ -357,7 +358,10 @@ export async function finalizeStep(s: Session, deadline = Date.now() + 240_000) 
     case "jobs": {
       const done = await jobsStep(s, deadline);
       logEvent(s, done ? "jobs_listed" : "jobs_progress", `${s.jobWork?.stage ?? "-"} · ${jobWorkSummary(s.jobWork)}`);
-      if (done) s.finalizeStep = "write";
+      if (done) {
+        recordJobOverlap(s);
+        s.finalizeStep = "write";
+      }
       break;
     }
     case "write": {

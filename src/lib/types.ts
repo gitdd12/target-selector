@@ -471,6 +471,15 @@ export interface Session {
   // 인터뷰 전에 요약판을 봤는지(results_first) 바로 인터뷰로 갔는지(interview_first). 1차 검증에서 경로별로 나눠 본다
   traitPath?: "results_first" | "interview_first";
   traitCompare?: TraitCompare;
+  // 검사 결과 직업과 인터뷰 결과 직업이 얼마나 겹치는지(2026-12-13, 1차 검증: 성향 조합으로 만든 문장이 실제 행동 문장과 같은 직업을 가리키는가)
+  traitJobOverlap?: {
+    quiz: string[]; // 검사 결과의 직업(점수 순, 중복 없이, 문턱 이상, 최대 10개)
+    interview: string[]; // 인터뷰 결과지에 보이는 직업(코어 순서대로, 중복 없이)
+    interviewTop20: string[]; // 인터뷰 코어 판정 전체(대상 거르기 전)의 점수 상위 20개
+    shared: number; // quiz ∩ interview
+    sharedTop20: number; // quiz ∩ interviewTop20
+    at: string;
+  };
   feedback?: ResultFeedback;
   windows: Record<WindowKind, WindowState>;
   records: {

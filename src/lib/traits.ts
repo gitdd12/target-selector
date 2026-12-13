@@ -434,3 +434,17 @@ export function interviewerCandidates(s: Session): { core: string; instead_of: s
 
 export const ITEM_COUNT = ITEMS.length;
 export const itemById = (id: string) => ITEM_BY_ID.get(id);
+
+/** 검사 결과 직업과 인터뷰 결과 직업의 겹침(2026-12-13). 인터뷰 직업 목록이 다 만들어진 뒤에 부른다. 둘 중 하나라도 없으면 안 적는다. */
+export function recordJobOverlap(s: Session) {
+  if (!s.traitJobs?.length || !s.jobLists?.length) return;
+  const uniq = (xs: string[]) => [...new Set(xs)];
+  const quiz = uniq([...s.traitJobs].filter((j) => j.match >= JOBS.minMatch).sort((a, b) => b.match - a.match).map((j) => j.soc)).slice(0, 10);
+  const interview = uniq(s.jobLists.flatMap((c) => [...c.confirmed, ...c.other].map((j) => j.soc)));
+  const all = (s.jobWork?.cores ?? []).flatMap((c) => c.matches ?? []).sort((a, b) => b.match - a.match);
+  const interviewTop20 = uniq(all.map((m) => m.soc)).slice(0, 20);
+  const shared = quiz.filter((x) => interview.includes(x)).length;
+  const sharedTop20 = quiz.filter((x) => interviewTop20.includes(x)).length;
+  s.traitJobOverlap = { quiz, interview, interviewTop20, shared, sharedTop20, at: new Date().toISOString() };
+  s.log.push({ at: s.traitJobOverlap.at, event: "trait_job_overlap", detail: `검사 ${quiz.length}개 중 결과지와 ${shared}개, 상위 20개와 ${sharedTop20}개 겹침` });
+}
