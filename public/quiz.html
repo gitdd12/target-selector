@@ -142,8 +142,17 @@ body.sv .sheet h2 span:first-child,body.sv .grid,body.sv .sheet .hint{display:no
 body.sv .bar{flex:1;margin:0;background:var(--tint)}
 body.sv .card{flex:1;display:flex;flex-direction:column;border:0;padding:6px 2px 4px}
 body.sv #qnum{display:none}
-body.sv .q{margin-top:clamp(16px,12vh,110px)}
-body.sv .tip{margin-top:auto}
+/* 문항·보기·버튼을 한 덩어리로 묶어 화면 가운데보다 조금 위에 둔다(위아래 여백을 나눠 가짐) */
+body.sv .card::before{content:"";flex:1}
+body.sv .card::after{content:"";flex:1.2}
+body.sv .q{margin:0 0 18px;min-height:0;font-size:clamp(24px,7.2vw,29px);line-height:1.42}
+body.sv .alt{align-self:flex-start;margin-bottom:clamp(28px,7vh,56px);font-size:15.5px;padding:9px 18px}
+body.sv .tip{margin:0 0 18px;font-size:14.5px}
+body.sv .dot{max-width:94%;border-width:3px}
+body.sv .dotlab{font-size:17px;margin-top:14px}
+body.sv .dotlab .m{font-size:14px}
+body.sv .nav{margin-top:clamp(32px,8vh,64px)}
+body.sv .nav .btn{min-height:50px;font-size:15.5px;padding-left:20px;padding-right:20px}
 </style>
 
 <meta name="robots" content="noindex">
