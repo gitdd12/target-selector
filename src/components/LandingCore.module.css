@@ -10,10 +10,10 @@
 /* 화면 1·2: 글자 크기는 하나, 차이는 굵기와 색으로 */
 .line{margin:0;font-size:30px;font-weight:700;letter-spacing:-.055em;line-height:1.45;color:var(--dim)}
 .line b,.key{color:var(--ink);font-weight:800}
-.line+.line{margin-top:14px}
+.line+.line{margin-top:44px}
 .s2 .line{font-size:26px}
-.s2 .line+.line{margin-top:18px}
-.s2 .lineGap{margin-top:22px}
+.s2 .line+.line{margin-top:40px}
+.s2 .lineGap{margin-top:40px}
 
 /* 화면 3 */
 .s3 > :nth-child(2){margin-top:auto}
