@@ -2,6 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import scale from "../../docs/성격조각_연구/척도_문항_v1.json";
+import { JOBS } from "./config";
+import { getEssence, scoreJobsForCore } from "./coreEssenceMatch";
 import { cached, callJson } from "./llm";
 import { ConflictError, getStore, save } from "./store";
 import { TARGET_LIST } from "./targets";
@@ -220,6 +222,9 @@ export const FramingSchema = z.object({
         jobs: z
           .array(z.object({ soc: z.string().describe("직업 목록의 코드 그대로"), object: z.string().describe("이 직업이 다루는, 참가자가 고른 대상 이름. 없으면 빈 문자열") }))
           .describe("직업 목록 안에서 2~3개"),
+        shortlist: z
+          .array(z.string().describe("직업 목록의 코드 그대로"))
+          .describe("직무 적합도 점수를 매길 후보 직업 8~10개(jobs와 겹쳐도 됨). 이 후보의 행동이 핵심 업무인 직업"),
         good: z.string().describe("잘 맞는 자리 15~25자"),
         bad: z.string().describe("힘든 자리 15~25자"),
       }),
@@ -271,6 +276,7 @@ async function frameCandidates(s: Session, c: CoreCandidates): Promise<Framing> 
     examples: x.examples.slice(0, 2),
     // 목록에 없는 코드(지어낸 직업)는 버린다
     jobs: x.jobs.filter((j, i, a) => known.has(j.soc) && a.findIndex((y) => y.soc === j.soc) === i).slice(0, 3),
+    shortlist: [...new Set(x.shortlist ?? [])].filter((soc) => known.has(soc)).slice(0, 12),
   }));
   return out;
 }
@@ -308,6 +314,23 @@ export async function runDerive(sessionId: string) {
       console.error("[runDerive] framing", e);
       base.log.push({ at: new Date().toISOString(), event: "framing_failed", detail: e instanceof Error ? e.message.slice(0, 120) : "unknown" });
     }
+    // 직무 적합도(2026-12-13): 후보마다 추린 직업만 코어×본질로 점수를 매긴다(후보당 호출 1번). 실패해도 결과는 보여준다.
+    let jobs: Session["traitJobs"];
+    if (framing) {
+      try {
+        const per = await Promise.all(
+          framing.cards.map(async (card, i) => {
+            const socs = [...new Set([...(card.shortlist ?? []), ...card.jobs.map((j) => j.soc)])].slice(0, 12);
+            const scored = await scoreJobsForCore(cands.candidates[i]?.core ?? card.core, socs, base);
+            return scored.map((x) => ({ candidate: i, ...x }));
+          }),
+        );
+        jobs = per.flat();
+      } catch (e) {
+        console.error("[runDerive] jobs", e);
+        base.log.push({ at: new Date().toISOString(), event: "trait_jobs_failed", detail: e instanceof Error ? e.message.slice(0, 120) : "unknown" });
+      }
+    }
     const version = deriverVersion();
     for (let attempt = 1; attempt <= 3; attempt++) {
       const target = attempt === 1 ? base : await getStore().get(sessionId);
@@ -317,6 +340,7 @@ export async function runDerive(sessionId: string) {
       }
       target.traitCandidates = { ...cands, promptVersion: version, at: new Date().toISOString() };
       if (framing) target.traitFraming = framing;
+      if (jobs) target.traitJobs = jobs;
       delete target.traitCandidatesError;
       target.log.push({ at: new Date().toISOString(), event: "derived", detail: cands.candidates.map((c) => c.core).join(" | ") });
       try {
@@ -338,10 +362,12 @@ export interface PublicTrait {
     core: string; // 화면용 코어 문장(문구가 없으면 지시문의 후보 문장)
     chips: string[];
     examples: { object: string; text: string }[];
-    jobs: { object: string; title: string }[];
+    jobs: { object: string; title: string; match?: number }[];
     good: string | null;
     bad: string | null;
   }[];
+  // 직무 적합도(검사 결과 맨 위): 후보 전체에서 점수 높은 직업 3개와 그 직업의 본질 첫 문장
+  fit: { title: string; essence: string; match: number }[];
   conditions: { need: string[]; avoid: string[]; tolerate: string[] };
   objects: { name: string; score: number }[]; // 남은 대상
   bars: { axis: string; name: string; score: number }[];
@@ -359,18 +385,30 @@ export function publicTrait(s: Session): PublicTrait | null {
   if (!s.trait || !s.traitCandidates) return null;
   const c = s.traitCandidates;
   const f = s.traitFraming;
+  const title = (soc: string) => jobRows().find((r) => r.soc === soc)?.name ?? "";
+  const scored = (s.traitJobs ?? []).filter((j) => j.match >= JOBS.minMatch && title(j.soc)).sort((a, b) => b.match - a.match);
+  const seen = new Set<string>();
+  const fit = scored
+    .filter((j) => (seen.has(j.soc) ? false : (seen.add(j.soc), true)))
+    .slice(0, 3)
+    .map((j) => ({ title: title(j.soc), essence: getEssence(j.soc)?.essences[0]?.text ?? "", match: j.match }));
+  // 후보 카드의 직업: 점수가 있으면 그 후보의 점수 상위 3개, 없으면 요약판 문구가 고른 예시
+  const cardJobs = (i: number) => {
+    const mine = scored.filter((j) => j.candidate === i).slice(0, 3);
+    if (mine.length) return mine.map((j) => ({ object: "", title: title(j.soc), match: j.match }));
+    return (f?.cards[i]?.jobs ?? []).map((j) => ({ object: j.object, title: title(j.soc) })).filter((j) => j.title);
+  };
   return {
     framed: Boolean(f),
     candidates: c.candidates.map((x, i) => ({
       core: f?.cards[i]?.core || x.core,
       chips: x.evidence_axes.map(chipLabel),
       examples: f?.cards[i]?.examples ?? [],
-      jobs: (f?.cards[i]?.jobs ?? [])
-        .map((j) => ({ object: j.object, title: jobRows().find((r) => r.soc === j.soc)?.name ?? "" }))
-        .filter((j) => j.title),
+      jobs: cardJobs(i),
       good: f?.cards[i]?.good ?? null,
       bad: f?.cards[i]?.bad ?? null,
     })),
+    fit,
     conditions: {
       need: c.conditions.need.map((x) => x.text),
       avoid: c.conditions.avoid.map((x) => x.text),

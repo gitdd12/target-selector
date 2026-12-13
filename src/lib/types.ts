@@ -464,6 +464,8 @@ export interface Session {
   // 성향 점수로 만든 코어 후보(지시문 출력 그대로 + 지시문 버전). 요약판과 인터뷰 단서로 쓴다
   traitCandidates?: CoreCandidates & { promptVersion: string; at: string };
   traitFraming?: Framing; // 요약판 문구(한 줄 요약, 후보마다 장면·직업 예시·잘 맞는/힘든 자리, 지시문 v0.5)
+  // 검사 결과의 직무 적합도(2026-12-13): 요약판 문구가 후보마다 추린 직업(10개 안팎)만 코어×본질로 점수를 매긴 것
+  traitJobs?: { candidate: number; soc: string; match: number }[];
   traitCandidatesError?: string; // 후보 만들기가 실패했을 때(화면은 다시 시도 버튼을 보여준다)
   // 인터뷰 전에 요약판을 봤는지(results_first) 바로 인터뷰로 갔는지(interview_first). 1차 검증에서 경로별로 나눠 본다
   traitPath?: "results_first" | "interview_first";

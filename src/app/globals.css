@@ -376,3 +376,35 @@ details.more dd{margin:0}
 .chat-screen .cands-bar .cn{flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;display:inline-grid;place-items:center;transform:translateY(-1px)}
 .chat-screen .targets-bar .lbl{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:7px}
 .chat-screen .targets-bar .tag{font-size:14px;font-weight:600;padding:6px 12px;background:var(--card);color:var(--ink)}
+
+/* 검사 결과 맨 위: 코어 후보 × 대상 = 직무 적합도 (2026-12-13, 시안 B-2). 첫 화면을 채우도록 세로로 쌓는다. */
+.rhero{min-height:calc(100dvh - 50px);display:flex;flex-direction:column;padding-bottom:18px}
+.rhero .sum-title{font-size:32px;font-weight:780;letter-spacing:-.06em;margin:2px 0 14px}
+.rh-slot{border-radius:16px;background:var(--card,#F3F3F1);padding:13px 15px 14px}
+.rh-slot.dark{background:var(--ink);color:#fff}
+.rh-label{display:block;margin-bottom:7px;font-size:13.5px;font-weight:800}
+.rh-slot.dark .rh-label{color:#CFCDD8}
+.rh-value{display:block;font-size:18px;font-weight:720;letter-spacing:-.04em;line-height:1.35;word-break:keep-all}
+.rh-bullets{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.rh-bullets li{position:relative;padding-left:14px;font-size:16px;font-weight:700;letter-spacing:-.04em;line-height:1.35;word-break:keep-all}
+.rh-bullets li::before{content:"•";position:absolute;left:0}
+.rh-inline{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px}
+.rh-inline li{font-size:17px;font-weight:720;letter-spacing:-.04em}
+.rh-op{align-self:center;padding:9px 0;font-size:20px;line-height:1;color:var(--ink-soft)}
+.rh-fit{flex:1;display:flex;flex-direction:column;border:2px solid var(--ink);border-radius:18px;padding:13px 15px 11px}
+.rh-fit ul{flex:1;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;justify-content:space-evenly}
+.rh-fit li{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.rh-fit li:first-child{border-top:0}
+.rh-job{font-size:19px;font-weight:720;letter-spacing:-.04em;word-break:keep-all}
+.rh-job small{display:block;margin-top:3px;font-size:13px;font-weight:500;letter-spacing:-.02em;line-height:1.45;color:var(--ink-soft)}
+.rh-more{margin-top:6px;font-size:14px;font-weight:700;color:var(--ink-soft);text-decoration:none}
+.pct{flex:none;font-size:14px;font-weight:800;border-radius:8px;padding:3px 9px;margin-top:2px}
+.pct.g4{background:#1F7A46;color:#fff}
+.pct.g3{background:#3F9D63;color:#fff}
+.pct.g2{background:#CFE9D8;color:#185C35}
+.pct.g1{background:#EEF5F0;color:#3B6B4D}
+.ccard .job .pct{margin-left:auto;align-self:center}
+.confirm-box{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.confirm-box p{margin:0;font-size:15px;line-height:1.6;color:var(--ink-soft)}
+.confirm-box p b{color:var(--ink)}
+.confirm-box .cta-big small{display:block;margin-top:3px;font-size:13px;font-weight:500;opacity:.75}

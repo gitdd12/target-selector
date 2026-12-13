@@ -250,3 +250,16 @@ export async function matchCoresToEssences(pending: PendingCore[], deadline: num
 
   return { byCore };
 }
+
+/** 검사 결과용(2026-12-13): 코어 후보 문장 하나를 직업 몇 개(요약판 문구가 추린 것)의 본질과만 비교한다.
+ * 916개 전체 대신 추린 목록만 보므로 호출 1번이다. 인터뷰 결과(전체 판정)보다 덜 꼼꼼한 "빠른 결과"다. */
+export async function scoreJobsForCore(core: string, socs: string[], s?: Session): Promise<{ soc: string; match: number }[]> {
+  const occs = socs.map((soc) => getEssence(soc)).filter((o): o is OccupationEssence => Boolean(o));
+  if (!occs.length) return [];
+  const b = { action: core, shape: "(검사로 만든 후보라 따로 없음)", en: "" } as Behavior;
+  const out = await callJson("jobs", MatchSchema, [cached(MATCH_RULES)], batchUser(b, occs), s);
+  return out.items.flatMap((it) => {
+    const occ = occs[it.n - 1];
+    return occ ? [{ soc: occ.soc, match: it.match }] : [];
+  });
+}

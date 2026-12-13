@@ -138,6 +138,11 @@ function Bars({ bars }: { bars: { axis: string; name: string; score: number }[] 
   );
 }
 
+// 직무 적합도 숫자 카드의 초록 진하기(결과지 직업 목록과 같은 네 단계 느낌)
+function fitTone(m: number) {
+  return m >= 85 ? "g4" : m >= 70 ? "g3" : m >= 55 ? "g2" : "g1";
+}
+
 export function SummaryView({
   s,
   onInterview,
@@ -163,20 +168,55 @@ export function SummaryView({
   const shortName = (n: string) => n.replace(/\s*\(.*\)$/, "");
   return (
     <div className="app fade-in summary">
-      <div className="eyebrow">검사 결과 · 시험판</div>
-      <h1 className="sum-title">나의 코어 후보</h1>
-      <div className="q-sub" style={{ marginTop: 6 }}>
-        성향 52문항으로 본 방향이에요. 아래 후보 중 어느 쪽이 진짜 나인지는 인터뷰로 확정해요.
-      </div>
-      <div className="obj-row">
-        {t.objects.map((o) => (
-          <span className="obj-chip" key={o.name}>
-            {o.name}
-          </span>
-        ))}
-      </div>
+      <section className="rhero">
+        <div className="eyebrow">검사 결과 · 시험판</div>
+        <h1 className="sum-title">당신의 결과지</h1>
+        <div className="rh-slot dark">
+          <span className="rh-label">코어 후보</span>
+          {t.candidates.length > 1 ? (
+            <ul className="rh-bullets">
+              {t.candidates.map((c, i) => (
+                <li key={i}>{c.core}</li>
+              ))}
+            </ul>
+          ) : (
+            <span className="rh-value">{t.candidates[0]?.core}</span>
+          )}
+        </div>
+        <span className="rh-op">×</span>
+        <div className="rh-slot">
+          <span className="rh-label">대상</span>
+          <ul className="rh-inline">
+            {t.objects.map((o) => (
+              <li key={o.name}>{shortName(o.name)}</li>
+            ))}
+          </ul>
+        </div>
+        {t.fit.length > 0 && (
+          <>
+            <span className="rh-op">=</span>
+            <div className="rh-fit">
+              <span className="rh-label">직무 적합도</span>
+              <ul>
+                {t.fit.map((j) => (
+                  <li key={j.title}>
+                    <span className="rh-job">
+                      {j.title}
+                      {j.essence && <small>{j.essence}</small>}
+                    </span>
+                    <span className={`pct ${fitTone(j.match)}`}>{j.match}%</span>
+                  </li>
+                ))}
+              </ul>
+              <a className="rh-more" href="#cands">
+                후보별로 자세히 보기 ↓
+              </a>
+            </div>
+          </>
+        )}
+      </section>
 
-      <div className="cand-cards">
+      <div className="cand-cards" id="cands">
         {t.candidates.map((c, i) => (
           <article className="ccard" key={i}>
             <div className="ccard-head">
@@ -199,12 +239,13 @@ export function SummaryView({
             </p>
             {c.jobs.length > 0 && (
               <>
-                <div className="sec">이런 일에서 쓰여요 (예시)</div>
+                <div className="sec">{c.jobs.some((j) => j.match != null) ? "직무 적합도" : "이런 일에서 쓰여요 (예시)"}</div>
                 <div className="jobs">
                   {c.jobs.map((j) => (
                     <div className="job" key={j.title}>
                       {j.object && <span className="o">{shortName(j.object)}</span>}
                       <b>{j.title}</b>
+                      {j.match != null && <span className={`pct ${fitTone(j.match)}`}>{j.match}%</span>}
                     </div>
                   ))}
                 </div>
@@ -230,34 +271,24 @@ export function SummaryView({
         ))}
       </div>
 
-      <div className="lock-card">
-        <div className="lock-blur" aria-hidden>
-          <div className="eyebrow">나의 진짜 코어</div>
-          <div className="lock-line" />
-          <div className="lock-line short" />
-          <div className="lock-rows">
-            <i />
-            <i />
-            <i />
-            <i />
-          </div>
-        </div>
-        <div className="lock-over">
-          <b>진짜 코어와 맞는 직업 목록</b>
-          <span>실제 경험 이야기 2개로 확정하고, 직업 916개 중에서 맞는 일을 찾아 드려요</span>
-        </div>
+      <div className="confirm-box">
+        <p>
+          지금 결과는 <b>성향으로 추정</b>한 거예요.
+          <br />
+          실제 경험 이야기로 진짜 코어를 확인할 수 있어요.
+        </p>
+        <button
+          className="cta-big"
+          disabled={busy}
+          onClick={() => {
+            setBusy(true);
+            onInterview().finally(() => setBusy(false));
+          }}
+        >
+          {busy ? "준비 중…" : "내 경험으로 확인하기"}
+          <small>선택 · 약 10분</small>
+        </button>
       </div>
-      <button
-        className="cta-big"
-        disabled={busy}
-        onClick={() => {
-          setBusy(true);
-          onInterview().finally(() => setBusy(false));
-        }}
-      >
-        {busy ? "준비 중…" : "인터뷰로 확정하기"}
-        <small>경험 이야기 2개 · 약 10분</small>
-      </button>
       {error && <div className="error-text">{error}</div>}
 
       <details className="trait-detail">
