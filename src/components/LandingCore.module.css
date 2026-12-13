@@ -1,0 +1,50 @@
+/* 첫 화면(/). 세 화면을 손가락으로 넘기면 한 화면씩 딱 멈추고(스크롤 스냅), 시작하기 버튼은 아래에 늘 고정된다. 흑백. */
+.root{--ink:#0D0C14;--dim:#84838D;--line:#E6E6E3;--card:#F3F3F1;height:100dvh;display:flex;flex-direction:column;background:#fff;color:var(--ink);word-break:keep-all}
+.scroller{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain}
+.screen{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;padding:24px 24px 12px}
+.brand{margin:0;font-size:14px;font-weight:800;letter-spacing:-.02em}
+.txt{flex:1;display:flex;flex-direction:column;justify-content:center}
+.more{display:flex;justify-content:center;color:var(--dim)}
+.more svg{width:22px;height:22px}
+
+/* 화면 1·2: 글자 크기는 하나, 차이는 굵기와 색으로 */
+.line{margin:0;font-size:30px;font-weight:700;letter-spacing:-.055em;line-height:1.45;color:var(--dim)}
+.line b,.key{color:var(--ink);font-weight:800}
+.line+.line{margin-top:14px}
+.s2 .line{font-size:26px}
+.s2 .line+.line{margin-top:18px}
+.s2 .lineGap{margin-top:22px}
+
+/* 화면 3 */
+.s3 > :nth-child(2){margin-top:auto}
+.s3 > :last-child{margin-bottom:auto}
+.claim{margin:22px 0 0;font-size:22px;font-weight:800;letter-spacing:-.045em;line-height:1.4}
+.tree{width:min(280px,100%);margin:16px auto 0}
+.root3{width:84px;height:54px;margin:0 auto;border-radius:16px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:30px;font-weight:800}
+.branch{display:block;width:100%;height:32px}
+.leaves{display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:center}
+.leaf{border:1.5px solid var(--line);border-radius:14px;padding:12px 4px;font-size:17px;font-weight:800;letter-spacing:-.03em}
+.sep{border:0;border-top:1px solid var(--line);margin:24px 0 18px}
+.st{margin:0 0 10px;font-size:20px;font-weight:700;letter-spacing:-.045em;line-height:1.42;color:var(--dim)}
+.st b{color:var(--ink);font-weight:800}
+.path{list-style:none;margin:0;padding:0;position:relative}
+.path::before{content:"";position:absolute;left:21px;top:22px;bottom:30px;width:2px;background:var(--line)}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:13px;align-items:center;padding:5px 0;position:relative}
+.ic{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;position:relative;z-index:1}
+.ic svg{width:22px;height:22px}
+.stepName{display:block;font-size:16px;font-weight:700;letter-spacing:-.02em}
+.stepSub{display:block;font-size:13px;color:var(--dim);margin-top:1px}
+.time{font-size:14px;font-weight:800;background:var(--card);border-radius:99px;padding:4px 10px}
+.last .ic,.last .time{background:var(--ink);color:#fff}
+
+/* 아래 고정 버튼 */
+.bar{flex:none;padding:10px 24px max(16px, env(safe-area-inset-bottom));background:#fff;display:flex;flex-direction:column;align-items:center}
+.bar > button{width:100%;min-height:56px;border-radius:16px;font-size:16.5px}
+.meta{margin:9px 0 0;font-size:13px;color:var(--dim)}
+.meta a{color:inherit}
+
+/* 문장이 한 줄씩 차례로 나타남(그 화면이 보일 때) */
+.reveal{opacity:0;transform:translateY(10px)}
+.shown .reveal{animation:rise .6s ease-out forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}.shown .reveal{animation:none}}
