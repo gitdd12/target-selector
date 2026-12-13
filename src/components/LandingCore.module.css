@@ -37,7 +37,9 @@
 .stepName{display:block;font-size:16px;font-weight:700;letter-spacing:-.02em}
 .stepSub{display:block;font-size:13px;color:var(--dim);margin-top:1px}
 .time{font-size:14px;font-weight:800;background:var(--card);border-radius:99px;padding:4px 10px}
-.last .ic,.last .time{background:var(--ink);color:#fff}
+.opt .ic{background:#fff;border:1.5px dashed #BDBDB8}
+.opt .stepName{color:var(--soft)}
+.opt .time{background:#fff;border:1.5px solid var(--line);color:var(--soft)}
 
 /* 아래 고정 버튼 */
 .bar{flex:none;padding:10px 24px max(16px, env(safe-area-inset-bottom));background:#fff;display:flex;flex-direction:column;align-items:center}

@@ -51,7 +51,7 @@ const Down = ({ light }: { light?: boolean }) => (
   </svg>
 );
 
-const STEPS: { name: string; sub: string; time: string; icon: ReactNode }[] = [
+const STEPS: { name: string; sub: string; time: string; optional?: boolean; icon: ReactNode }[] = [
   {
     name: "성향 검사",
     sub: "나의 성향을 알아봐요",
@@ -66,7 +66,7 @@ const STEPS: { name: string; sub: string; time: string; icon: ReactNode }[] = [
   },
   {
     name: "끌리는 대상",
-    sub: "코어 후보가 나와요",
+    sub: "여기까지 하면 첫 결과가 나와요",
     time: "3분",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -78,8 +78,9 @@ const STEPS: { name: string; sub: string; time: string; icon: ReactNode }[] = [
   },
   {
     name: "확정 인터뷰",
-    sub: "진짜 코어와 맞는 직업",
+    sub: "실제 경험으로 더 정확하게",
     time: "10분",
+    optional: true,
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M4 6h12a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" />
@@ -115,12 +116,12 @@ export default function LandingCore({ needsCode, full }: { needsCode: boolean; f
             <p className={`${styles.line} ${styles.key} ${styles.reveal}`} style={delay(0)}>
               하지만
             </p>
-            <p className={`${styles.line} ${styles.reveal}`} style={delay(1)}>
+            <p className={`${styles.line} ${styles.reveal}`} style={delay(0)}>
               <b>좋아하는 일</b>을 하면
               <br />
               매번 설레야 할 것 같고,
             </p>
-            <p className={`${styles.line} ${styles.lineGap} ${styles.reveal}`} style={delay(2)}>
+            <p className={`${styles.line} ${styles.lineGap} ${styles.reveal}`} style={delay(0)}>
               <b>잘하는 일</b>을 하면
               <br />
               남보다 훨씬 뛰어나야
@@ -151,20 +152,20 @@ export default function LandingCore({ needsCode, full }: { needsCode: boolean; f
             <Down light />
             <span className={styles.job}>직업</span>
           </div>
-          <div className={styles.reveal} style={delay(2)}>
+          <div className={styles.reveal} style={delay(1)}>
             <hr className={styles.sep} />
             <p className={styles.st}>
-              <b>설렘</b>이나 <b>재능</b>을 보지 않습니다
+              <b>8분</b>이면 첫 결과가 나옵니다
             </p>
             <ol className={styles.path}>
-              {STEPS.map((s, i) => (
-                <li key={s.name} className={`${styles.step} ${i === STEPS.length - 1 ? styles.last : ""}`}>
+              {STEPS.map((s) => (
+                <li key={s.name} className={`${styles.step} ${s.optional ? styles.opt : ""}`}>
                   <span className={styles.ic}>{s.icon}</span>
                   <span>
                     <span className={styles.stepName}>{s.name}</span>
                     <span className={styles.stepSub}>{s.sub}</span>
                   </span>
-                  <span className={styles.time}>{s.time}</span>
+                  <span className={styles.time}>{s.optional ? `선택 · ${s.time}` : s.time}</span>
                 </li>
               ))}
             </ol>
