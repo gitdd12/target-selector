@@ -321,11 +321,8 @@ export async function runDerive(sessionId: string) {
         const per = await Promise.all(
           framing.cards.map(async (card, i) => {
             const socs = [...new Set([...(card.shortlist ?? []), ...card.jobs.map((j) => j.soc)])].slice(0, 12);
-            const env = [
-              ...cands.conditions.need.map((x) => `잘 맞는 환경: ${x.text}`),
-              ...cands.conditions.avoid.map((x) => `피하고 싶은 환경: ${x.text}`),
-            ];
-            const scored = await scoreJobsForCore(cands.candidates[i]?.core ?? card.core, socs, base, env);
+            // 환경은 점수에 넣지 않는다(2026-12-13): 같은 직업 안에서도 자리마다 달라서. 화면에서 자리 고르기로 따로 보여 준다.
+            const scored = await scoreJobsForCore(cands.candidates[i]?.core ?? card.core, socs, base);
             return scored.map((x) => ({ candidate: i, ...x }));
           }),
         );

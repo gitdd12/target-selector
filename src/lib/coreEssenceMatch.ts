@@ -158,19 +158,26 @@ Work Context(근무 환경, 1~5, 높을수록 그 요소가 강하거나 자주 
 - 주어진 모든 직업에 대해 판정합니다(건너뛰지 않습니다). reasoning에는 근거로 쓴 본질 문장의 핵심 구절을 짧게 인용합니다.`;
 
 // 가치관 원문(경험 1~3 안에서 받은 values_signal, §35). 하나도 없으면 가치관 판정은 건너뛴다(§32).
+// 2026-12-13 사용자 결정: 직업 점수는 코어만으로 매긴다. 환경·가치관은 직업이 아니라 그 안의 자리(회사·직책)마다
+// 달라서 직업 단위로 깎으면 맞을 수 있는 직업을 숨기게 된다. 그래서 가치관 블록과 직업 환경 데이터를 넘기지 않는다
+// (MATCH_RULES의 가치관 단계는 "가치관이 없으면 건너뛴다"에 따라 실행되지 않는다). 환경은 결과 화면에서 "자리 고르기"로 따로 보여 준다.
+const VALUES_IN_JOB_SCORE = false;
+
 function valuesBlock(s?: Session): string {
+  if (!VALUES_IN_JOB_SCORE) return "";
   const lines = EXP_WINDOWS.map((k) => s?.records[k]?.values_signal).filter(Boolean);
   if (!lines.length) return "";
   return `\n\n## 이 사람의 가치관(참고 — 모든 직업 판정에 똑같이 적용)\n${lines.map((l) => `- ${l}`).join("\n")}`;
 }
 
 function behaviorBlock(b: Behavior, s?: Session, extraValues?: string[]): string {
-  const extra = extraValues?.length ? `\n\n## 이 사람의 가치관(참고 — 모든 직업 판정에 똑같이 적용)\n${extraValues.map((l) => `- ${l}`).join("\n")}` : valuesBlock(s);
+  const extra = VALUES_IN_JOB_SCORE && extraValues?.length ? `\n\n## 이 사람의 가치관(참고 — 모든 직업 판정에 똑같이 적용)\n${extraValues.map((l) => `- ${l}`).join("\n")}` : valuesBlock(s);
   return `## 이 사람의 코어(행동 방식)\n- 동작: ${b.action}\n- 다루는 것의 모양: ${b.shape}\n- 영어로: ${b.en}${extra}`;
 }
 
 // 직업의 환경 데이터(가치관 판정용, §32). 둘 다 없는 직업(916개 중 일부)은 빈 문자열.
 function envLine(o: OccupationEssence): string {
+  if (!VALUES_IN_JOB_SCORE) return "";
   const fmt = (m?: Record<string, number>) => (m ? Object.entries(m).map(([k, v]) => `${k}:${v}`).join(" ") : "");
   const parts = [fmt(o.work_styles), fmt(o.work_context)].filter(Boolean);
   return parts.length ? ` [환경: ${parts.join(" / ")}]` : "";

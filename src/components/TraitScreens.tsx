@@ -192,26 +192,6 @@ export function SummaryView({
             ))}
           </ul>
         </div>
-        {(t.conditions.need.length > 0 || t.conditions.avoid.length > 0) && (
-          <>
-            <span className="rh-op">×</span>
-            <div className="rh-slot env">
-              <span className="rh-label">환경</span>
-              <ul className="rh-env">
-                {t.conditions.need.slice(0, 2).map((x) => (
-                  <li key={"n" + x} className="good">
-                    {x}
-                  </li>
-                ))}
-                {t.conditions.avoid.slice(0, 1).map((x) => (
-                  <li key={"a" + x} className="avoid">
-                    {x}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </>
-        )}
         {t.fit.length > 0 && (
           <>
             <span className="rh-op">=</span>
@@ -238,6 +218,25 @@ export function SummaryView({
         )}
       </section>
 
+      {(t.conditions.need.length > 0 || t.conditions.avoid.length > 0) && (
+          <>
+            <div className="rh-slot env rh-place">
+              <span className="rh-label">같은 직업이라도 이런 자리를 고르세요</span>
+              <ul className="rh-env">
+                {t.conditions.need.slice(0, 2).map((x) => (
+                  <li key={"n" + x} className="good">
+                    {x}
+                  </li>
+                ))}
+                {t.conditions.avoid.slice(0, 1).map((x) => (
+                  <li key={"a" + x} className="avoid">
+                    {x}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </>
+        )}
       <div className="cand-cards" id="cands">
         {t.candidates.map((c, i) => (
           <article className="ccard" key={i}>

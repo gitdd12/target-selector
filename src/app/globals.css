@@ -433,3 +433,9 @@ details.more dd{margin:0}
 .rh-env li.avoid::before{border:0;border-radius:0;width:12px;height:12px;top:3px;left:0;background:linear-gradient(45deg,transparent 44%,var(--ink) 44%,var(--ink) 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,var(--ink) 44%,var(--ink) 56%,transparent 56%)}
 .rh-envnote{display:block;margin-top:3px;font-style:normal;font-size:12.5px;font-weight:600;color:#9A4B2F;letter-spacing:-.02em}
 .rh-job .en,.ccard .job b .en{margin-left:6px;font-size:12.5px;font-weight:500;color:var(--ink-soft);letter-spacing:0}
+.rh-place{margin-top:4px}
+/* 환경을 아래로 뺀 뒤(2026-12-13): 직무 적합도 칸을 억지로 늘리지 않고, 바로 아래 자리 고르기 칸까지 첫 화면에 이어 보이게 */
+.rhero{min-height:0;padding-bottom:10px}
+.rh-fit{flex:none}
+.rh-fit ul{flex:none;justify-content:flex-start}
+.rh-op{padding:6px 0}
