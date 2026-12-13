@@ -203,7 +203,6 @@ export function SummaryView({
                     <span className="rh-job">
                       {j.title}
                       {j.en && <span className="en">{j.en}</span>}
-                      {j.essence && <small>{j.essence}</small>}
                       {j.envNote && <em className="rh-envnote">{j.envNote}</em>}
                     </span>
                     <span className={`pct ${fitTone(j.match)}`}>{j.match}%</span>
@@ -242,7 +241,6 @@ export function SummaryView({
           <article className="ccard" key={i}>
             <div className="ccard-head">
               <span className="n">후보 {i + 1}</span>
-              <span className="pend">아직 확정 아님</span>
             </div>
             {c.examples.length > 0 && (
               <ul className="exs">
@@ -268,6 +266,7 @@ export function SummaryView({
                       <b>
                         {j.title}
                         {j.en && <span className="en">{j.en}</span>}
+                        {j.essence && <small className="ess">{j.essence}</small>}
                       </b>
                       {j.match != null && <span className={`pct ${fitTone(j.match)}`}>{j.match}%</span>}
                     </div>
@@ -299,7 +298,7 @@ export function SummaryView({
         <p>
           지금 결과는 <b>성향으로 추정</b>한 거예요.
           <br />
-          실제 경험 이야기로 진짜 코어를 확인할 수 있어요.
+          실제 경험 이야기로 더 정확하게 파악할 수 있어요.
         </p>
         <button
           className="cta-big"

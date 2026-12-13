@@ -439,3 +439,7 @@ details.more dd{margin:0}
 .rh-fit{flex:none}
 .rh-fit ul{flex:none;justify-content:flex-start}
 .rh-op{padding:6px 0}
+.ccard .job b .ess{display:block;margin-top:3px;font-size:12.5px;font-weight:500;line-height:1.45;color:var(--ink-soft);letter-spacing:-.02em}
+.ccard .job{align-items:flex-start}
+.ccard .job .pct{align-self:flex-start;margin-top:1px}
+.rh-fit li{align-items:center}

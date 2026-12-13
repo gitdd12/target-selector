@@ -363,7 +363,7 @@ export interface PublicTrait {
     core: string; // 화면용 코어 문장(문구가 없으면 지시문의 후보 문장)
     chips: string[];
     examples: { object: string; text: string }[];
-    jobs: { object: string; title: string; en: string; match?: number }[];
+    jobs: { object: string; title: string; en: string; essence?: string; match?: number }[];
     good: string | null;
     bad: string | null;
   }[];
@@ -402,7 +402,8 @@ export function publicTrait(s: Session): PublicTrait | null {
   // 후보 카드의 직업: 점수가 있으면 그 후보의 점수 상위 3개, 없으면 요약판 문구가 고른 예시
   const cardJobs = (i: number) => {
     const mine = scored.filter((j) => j.candidate === i).slice(0, 3);
-    if (mine.length) return mine.map((j) => ({ object: "", title: title(j.soc), en: onetTitle(j.soc), match: j.match }));
+    if (mine.length)
+      return mine.map((j) => ({ object: "", title: title(j.soc), en: onetTitle(j.soc), essence: getEssence(j.soc)?.essences[0]?.text ?? "", match: j.match }));
     return (f?.cards[i]?.jobs ?? []).map((j) => ({ object: j.object, title: title(j.soc), en: onetTitle(j.soc) })).filter((j) => j.title);
   };
   return {
