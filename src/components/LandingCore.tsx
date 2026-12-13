@@ -45,6 +45,12 @@ const More = () => (
   </div>
 );
 
+const Down = ({ light }: { light?: boolean }) => (
+  <svg className={`${styles.down} ${light ? styles.downLight : ""}`} viewBox="0 0 14 22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M7 1v19M2 15l5 5 5-5" />
+  </svg>
+);
+
 const STEPS: { name: string; sub: string; time: string; icon: ReactNode }[] = [
   {
     name: "성향 검사",
@@ -131,25 +137,19 @@ export default function LandingCore({ needsCode, full }: { needsCode: boolean; f
             <br />그 이전에 있는 것을 찾습니다
           </p>
           <div
-            className={`${styles.tree} ${styles.reveal}`}
+            className={`${styles.chain} ${styles.reveal}`}
             style={delay(1)}
             role="img"
-            aria-label="물음표 하나에서 좋아하는 일과 잘하는 일 두 상자로 선이 갈라져 나온다"
+            aria-label="물음표에서 좋아하는 일과 잘하는 일로, 다시 직업으로 이어진다"
           >
-            <div className={styles.root3}>?</div>
-            <svg className={styles.branch} viewBox="0 0 280 32" preserveAspectRatio="none" aria-hidden="true">
-              <path
-                d="M140 0 V11 C140 19,70 15,70 32 M140 11 C140 19,210 15,210 32"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                vectorEffect="non-scaling-stroke"
-              />
-            </svg>
+            <div className={styles.q}>?</div>
+            <Down />
             <div className={styles.leaves}>
-              <div className={styles.leaf}>좋아하는 일</div>
-              <div className={styles.leaf}>잘하는 일</div>
+              <span className={styles.leaf}>좋아하는 일</span>
+              <span className={styles.leaf}>잘하는 일</span>
             </div>
+            <Down light />
+            <span className={styles.job}>직업</span>
           </div>
           <div className={styles.reveal} style={delay(2)}>
             <hr className={styles.sep} />
