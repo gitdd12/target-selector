@@ -386,6 +386,7 @@ export interface JobCandidate {
 export interface JobEntry {
   soc: string;
   name: string; // 한국어 이름
+  en?: string; // O*NET 영어 이름(화면에서 붙여 보여 줌)
   desc: string; // 이 직업의 본질 문장(들), O*NET 기반으로 재생성됨(occupation_essence.json)
   match: number; // 코어×본질 유사도(0~95). 가치관 단계에서 내렸으면 내린 뒤의 값
   object: string; // 이 직업의 대상(본질 기준으로 미리 태깅됨, 18개 중 하나)

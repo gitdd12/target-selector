@@ -270,3 +270,13 @@ export async function scoreJobsForCore(
     return [{ soc: occ.soc, match: it.match, ...(it.values_effect ? { valuesFit: it.values_effect, valuesNote: it.values_note } : {}) }];
   });
 }
+
+let onetTitles: Record<string, { title: string }> | null = null;
+/** O*NET 영어 직업 이름(예: "Editors"). 한국어 이름만 보면 다른 일을 떠올릴 수 있어 옆에 붙인다(2026-12-13). */
+export function onetTitle(soc: string): string {
+  if (!onetTitles) {
+    const p = path.join(process.cwd(), "data", "onet31", "occupations.json");
+    onetTitles = JSON.parse(fs.readFileSync(p, "utf8")) as Record<string, { title: string }>;
+  }
+  return onetTitles[soc]?.title ?? "";
+}

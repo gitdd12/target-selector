@@ -12,7 +12,10 @@ function Job({ j }: { j: JobEntry }) {
   return (
     <div className={styles.jobRow}>
       <div className={styles.jobHead}>
-        <b>{j.name}</b>
+        <b>
+          {j.name}
+          {j.en && <span className={styles.jobEn}>{j.en}</span>}
+        </b>
         <span className={styles.jobMatch} data-tier={tierOf(j.match)}>
           {JOB_TEXT.match} {j.match}%
         </span>

@@ -3,7 +3,7 @@ import path from "node:path";
 import { z } from "zod";
 import scale from "../../docs/성격조각_연구/척도_문항_v1.json";
 import { JOBS } from "./config";
-import { getEssence, scoreJobsForCore } from "./coreEssenceMatch";
+import { getEssence, onetTitle, scoreJobsForCore } from "./coreEssenceMatch";
 import { cached, callJson } from "./llm";
 import { ConflictError, getStore, save } from "./store";
 import { TARGET_LIST } from "./targets";
@@ -366,12 +366,12 @@ export interface PublicTrait {
     core: string; // 화면용 코어 문장(문구가 없으면 지시문의 후보 문장)
     chips: string[];
     examples: { object: string; text: string }[];
-    jobs: { object: string; title: string; match?: number }[];
+    jobs: { object: string; title: string; en: string; match?: number }[];
     good: string | null;
     bad: string | null;
   }[];
   // 직무 적합도(검사 결과 맨 위): 후보 전체에서 점수 높은 직업 3개와 그 직업의 본질 첫 문장
-  fit: { title: string; essence: string; match: number; envNote?: string }[];
+  fit: { title: string; en: string; essence: string; match: number; envNote?: string }[];
   conditions: { need: string[]; avoid: string[]; tolerate: string[] };
   objects: { name: string; score: number }[]; // 남은 대상
   bars: { axis: string; name: string; score: number }[];
@@ -397,6 +397,7 @@ export function publicTrait(s: Session): PublicTrait | null {
     .slice(0, 3)
     .map((j) => ({
       title: title(j.soc),
+      en: onetTitle(j.soc),
       essence: getEssence(j.soc)?.essences[0]?.text ?? "",
       match: j.match,
       ...(j.valuesFit === "안맞음" && j.valuesNote ? { envNote: j.valuesNote } : {}),
@@ -404,8 +405,8 @@ export function publicTrait(s: Session): PublicTrait | null {
   // 후보 카드의 직업: 점수가 있으면 그 후보의 점수 상위 3개, 없으면 요약판 문구가 고른 예시
   const cardJobs = (i: number) => {
     const mine = scored.filter((j) => j.candidate === i).slice(0, 3);
-    if (mine.length) return mine.map((j) => ({ object: "", title: title(j.soc), match: j.match }));
-    return (f?.cards[i]?.jobs ?? []).map((j) => ({ object: j.object, title: title(j.soc) })).filter((j) => j.title);
+    if (mine.length) return mine.map((j) => ({ object: "", title: title(j.soc), en: onetTitle(j.soc), match: j.match }));
+    return (f?.cards[i]?.jobs ?? []).map((j) => ({ object: j.object, title: title(j.soc), en: onetTitle(j.soc) })).filter((j) => j.title);
   };
   return {
     framed: Boolean(f),

@@ -2,11 +2,19 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ResultView from "@/components/ResultView";
 import FeedbackBox from "@/components/FeedbackBox";
+import { onetTitle } from "@/lib/coreEssenceMatch";
 import { env } from "@/lib/env";
 import { isReviewer } from "@/lib/reviewAuth";
 import { getStore, isValidId } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
+
+// 직업 이름 옆에 O*NET 영어 이름을 붙인다(예전 세션도 화면에서 바로 보이게 여기서 채운다).
+function withEnglishTitles<T extends { jobLists?: { confirmed: { soc: string }[]; other: { soc: string }[] }[] }>(s: T): T {
+  if (!s.jobLists) return s;
+  const add = <J extends { soc: string }>(j: J) => ({ ...j, en: onetTitle(j.soc) });
+  return { ...s, jobLists: s.jobLists.map((c) => ({ ...c, confirmed: c.confirmed.map(add), other: c.other.map(add) })) };
+}
 export const metadata: Metadata = { title: "코어 찾기 · 결과지", robots: { index: false, follow: false } };
 
 // 참가자가 이메일로 받은 링크로 여는 결과지. 운영자가 검토를 마치고 공개하기 전에는 열리지 않는다.
@@ -36,7 +44,7 @@ export default async function ResultPage({ params, searchParams }: { params: Pro
           </div>
         </div>
       )}
-      <ResultView session={s} contact={env("CONTACT_EMAIL")} preview={preview && !s.published} />
+      <ResultView session={withEnglishTitles(s)} contact={env("CONTACT_EMAIL")} preview={preview && !s.published} />
       {s.trait && s.phase === "complete" && (
         <div className="app">
           <FeedbackBox id={s.id} initial={s.feedback ?? null} />

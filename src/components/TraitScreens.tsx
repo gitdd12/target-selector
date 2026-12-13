@@ -222,6 +222,7 @@ export function SummaryView({
                   <li key={j.title}>
                     <span className="rh-job">
                       {j.title}
+                      {j.en && <span className="en">{j.en}</span>}
                       {j.essence && <small>{j.essence}</small>}
                       {j.envNote && <em className="rh-envnote">{j.envNote}</em>}
                     </span>
@@ -265,7 +266,10 @@ export function SummaryView({
                   {c.jobs.map((j) => (
                     <div className="job" key={j.title}>
                       {j.object && <span className="o">{shortName(j.object)}</span>}
-                      <b>{j.title}</b>
+                      <b>
+                        {j.title}
+                        {j.en && <span className="en">{j.en}</span>}
+                      </b>
                       {j.match != null && <span className={`pct ${fitTone(j.match)}`}>{j.match}%</span>}
                     </div>
                   ))}
