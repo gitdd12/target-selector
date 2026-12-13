@@ -57,6 +57,17 @@ export function explorePlan(s: Session): ExploreSlot[] {
   shownCandidates(final).forEach((c, i) =>
     confirm.push({ kind: "확인", ref: `후보 ${i + 1}`, behavior: c.label, experience: `경험 ${c.experience}` }),
   );
+  // 검사부터 시작한 세션(2026-12-13): 대상 탐색은 하지 않는다(대상은 검사에서 이미 골랐다). 코어 확인만,
+  // 코어 후보 → 중 코어 → 상 코어 순서로 최대 세 칸. 칸이 모자라면 모자란 대로 둔다(같은 행동을 두 번 시키지 않는다).
+  if (s.trait) {
+    final.cores.forEach((c, i) => {
+      if (coreSignalCount(s, i) < 3) confirm.push({ kind: "확인", ref: `코어 ${i + 1}`, behavior: c.behavior.action, experience: c.objects.experience });
+    });
+    final.cores.forEach((c, i) => {
+      if (coreSignalCount(s, i) >= 3) confirm.push({ kind: "확인", ref: `코어 ${i + 1}`, behavior: c.behavior.action, experience: c.objects.experience });
+    });
+    return confirm.slice(0, EXPLORE_SLOTS).map((p, n) => ({ ...p, slot: n + 1 }));
+  }
   const strong: number[] = [];
   final.cores.forEach((c, i) => {
     if (coreSignalCount(s, i) >= 3) strong.push(i);
