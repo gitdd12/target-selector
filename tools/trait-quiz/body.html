@@ -103,7 +103,7 @@ let st={a:{},v:{},av:{},cur:0,o:{},ot:{},oc:0,el:[],ed:0};
 const $=id=>document.getElementById(id);
 // 서비스 판(public/quiz.html)에서만 SERVICE가 있다: 다 마치면 결과 화면 대신 서버로 보내고 세션 화면으로 돌아간다.
 const SV=typeof SERVICE!=="undefined"?SERVICE:null;
-if(SV){if(!SV.test)document.querySelector(".tabs").hidden=true;for(const h of document.querySelectorAll(".sheet .hint"))h.textContent="칸을 누르면 그 문항으로 가요. 답은 다 마치면 코어 찾기로 보내져요.";}
+if(SV){document.body.classList.add("sv");if(!SV.test)document.querySelector(".tabs").hidden=true;for(const h of document.querySelectorAll(".sheet .hint"))h.textContent="칸을 누르면 그 문항으로 가요. 답은 다 마치면 코어 찾기로 보내져요.";}
 // 다 마치면 지금 화면은 그대로 두고 뒤를 흐리게 한 뒤 "수고했어요!" 창을 띄우고, 답을 보낸 뒤 결과(요약판)로 넘어간다(v0.5: 선택 없음).
 async function svSend(){
   const payload={version:VER,answers:st.a,versions:st.av,objects:st.o,objectTimeout:st.ot,eliminated:st.el,kept:eLeft().map(o=>o[0])};
@@ -122,7 +122,7 @@ function load(d){
 function grid(){
   $("grid").innerHTML=ITEMS.map((it,i)=>`<button type="button" class="cell${st.a[it[0]]?" on":""}${i===st.cur?" cur":""}" data-i="${i}" aria-label="${i+1}번${st.a[it[0]]?" 답함":""}">${i+1}</button>`).join("");
   const n=Object.keys(st.a).length;
-  $("cnt").textContent=n+" / "+N;
+  $("cnt").textContent=(SV?(st.cur+1):n)+" / "+N;
   $("prog").style.width=(n/N*100)+"%";
 }
 function show(){

@@ -126,4 +126,17 @@ body.blurred .band{filter:blur(5px);pointer-events:none;user-select:none}
 .chip:disabled{cursor:default;opacity:.8}
 .chip:disabled i{display:none}
 .chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg);cursor:default}
+
+/* 서비스 모드(2026-12-13): 52칸 답안지를 빼고 "현재 / 52" 숫자와 얇은 막대만 위에 고정. 문항 카드는 화면 나머지를 채우고, 보기와 버튼은 아래로 */
+body.sv .band{padding-top:12px;padding-bottom:12px;min-height:100dvh;display:flex;flex-direction:column}
+body.sv h1{display:none}
+body.sv .wrap{flex:1;display:flex;flex-direction:column;gap:14px}
+body.sv .sheet{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0 6px;border-radius:0;display:flex;align-items:center;gap:12px}
+body.sv .sheet h2{order:2;margin:0;font-size:15px;font-variant-numeric:tabular-nums}
+body.sv .sheet h2 span:first-child,body.sv .grid,body.sv .sheet .hint{display:none}
+body.sv .bar{flex:1;margin:0;background:var(--tint)}
+body.sv .card{flex:1;display:flex;flex-direction:column;border:0;padding:6px 2px 4px}
+body.sv #qnum{display:none}
+body.sv .q{margin-top:clamp(16px,12vh,110px)}
+body.sv .tip{margin-top:auto}
 </style>
