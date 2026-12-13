@@ -321,7 +321,11 @@ export async function runDerive(sessionId: string) {
         const per = await Promise.all(
           framing.cards.map(async (card, i) => {
             const socs = [...new Set([...(card.shortlist ?? []), ...card.jobs.map((j) => j.soc)])].slice(0, 12);
-            const scored = await scoreJobsForCore(cands.candidates[i]?.core ?? card.core, socs, base);
+            const env = [
+              ...cands.conditions.need.map((x) => `잘 맞는 환경: ${x.text}`),
+              ...cands.conditions.avoid.map((x) => `피하고 싶은 환경: ${x.text}`),
+            ];
+            const scored = await scoreJobsForCore(cands.candidates[i]?.core ?? card.core, socs, base, env);
             return scored.map((x) => ({ candidate: i, ...x }));
           }),
         );
@@ -367,7 +371,7 @@ export interface PublicTrait {
     bad: string | null;
   }[];
   // 직무 적합도(검사 결과 맨 위): 후보 전체에서 점수 높은 직업 3개와 그 직업의 본질 첫 문장
-  fit: { title: string; essence: string; match: number }[];
+  fit: { title: string; essence: string; match: number; envNote?: string }[];
   conditions: { need: string[]; avoid: string[]; tolerate: string[] };
   objects: { name: string; score: number }[]; // 남은 대상
   bars: { axis: string; name: string; score: number }[];
@@ -391,7 +395,12 @@ export function publicTrait(s: Session): PublicTrait | null {
   const fit = scored
     .filter((j) => (seen.has(j.soc) ? false : (seen.add(j.soc), true)))
     .slice(0, 3)
-    .map((j) => ({ title: title(j.soc), essence: getEssence(j.soc)?.essences[0]?.text ?? "", match: j.match }));
+    .map((j) => ({
+      title: title(j.soc),
+      essence: getEssence(j.soc)?.essences[0]?.text ?? "",
+      match: j.match,
+      ...(j.valuesFit === "안맞음" && j.valuesNote ? { envNote: j.valuesNote } : {}),
+    }));
   // 후보 카드의 직업: 점수가 있으면 그 후보의 점수 상위 3개, 없으면 요약판 문구가 고른 예시
   const cardJobs = (i: number) => {
     const mine = scored.filter((j) => j.candidate === i).slice(0, 3);

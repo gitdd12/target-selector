@@ -164,8 +164,9 @@ function valuesBlock(s?: Session): string {
   return `\n\n## 이 사람의 가치관(참고 — 모든 직업 판정에 똑같이 적용)\n${lines.map((l) => `- ${l}`).join("\n")}`;
 }
 
-function behaviorBlock(b: Behavior, s?: Session): string {
-  return `## 이 사람의 코어(행동 방식)\n- 동작: ${b.action}\n- 다루는 것의 모양: ${b.shape}\n- 영어로: ${b.en}${valuesBlock(s)}`;
+function behaviorBlock(b: Behavior, s?: Session, extraValues?: string[]): string {
+  const extra = extraValues?.length ? `\n\n## 이 사람의 가치관(참고 — 모든 직업 판정에 똑같이 적용)\n${extraValues.map((l) => `- ${l}`).join("\n")}` : valuesBlock(s);
+  return `## 이 사람의 코어(행동 방식)\n- 동작: ${b.action}\n- 다루는 것의 모양: ${b.shape}\n- 영어로: ${b.en}${extra}`;
 }
 
 // 직업의 환경 데이터(가치관 판정용, §32). 둘 다 없는 직업(916개 중 일부)은 빈 문자열.
@@ -175,11 +176,11 @@ function envLine(o: OccupationEssence): string {
   return parts.length ? ` [환경: ${parts.join(" / ")}]` : "";
 }
 
-function batchUser(b: Behavior, occs: OccupationEssence[], s?: Session): string {
+function batchUser(b: Behavior, occs: OccupationEssence[], s?: Session, extraValues?: string[]): string {
   const list = occs
     .map((o, i) => `${i + 1}. [${o.name}] 본질: ${o.essences.map((e) => e.text).join(" / ")}${envLine(o)}`)
     .join("\n");
-  return `${behaviorBlock(b, s)}\n\n## 판정할 직업들\n${list}\n\n각 직업에 match(0~95)·reasoning·values_effect·values_note를 매기세요.`;
+  return `${behaviorBlock(b, s, extraValues)}\n\n## 판정할 직업들\n${list}\n\n각 직업에 match(0~95)·reasoning·values_effect·values_note를 매기세요.`;
 }
 
 /** limit개씩 동시에 돌린다. deadline(Date.now() 기준 ms)을 넘기면 새 항목을 더 안 받고, 이미 시작된
@@ -253,13 +254,19 @@ export async function matchCoresToEssences(pending: PendingCore[], deadline: num
 
 /** 검사 결과용(2026-12-13): 코어 후보 문장 하나를 직업 몇 개(요약판 문구가 추린 것)의 본질과만 비교한다.
  * 916개 전체 대신 추린 목록만 보므로 호출 1번이다. 인터뷰 결과(전체 판정)보다 덜 꼼꼼한 "빠른 결과"다. */
-export async function scoreJobsForCore(core: string, socs: string[], s?: Session): Promise<{ soc: string; match: number }[]> {
+export async function scoreJobsForCore(
+  core: string,
+  socs: string[],
+  s?: Session,
+  env?: string[], // 검사에서 나온 환경(맞는 것/피할 것). 가치관 자리에 넣어 직업 환경과 명백히 충돌하면 점수를 깎게 한다
+): Promise<{ soc: string; match: number; valuesFit?: "안맞음" | "잘맞음"; valuesNote?: string }[]> {
   const occs = socs.map((soc) => getEssence(soc)).filter((o): o is OccupationEssence => Boolean(o));
   if (!occs.length) return [];
   const b = { action: core, shape: "(검사로 만든 후보라 따로 없음)", en: "" } as Behavior;
-  const out = await callJson("jobs", MatchSchema, [cached(MATCH_RULES)], batchUser(b, occs), s);
+  const out = await callJson("jobs", MatchSchema, [cached(MATCH_RULES)], batchUser(b, occs, undefined, env), s);
   return out.items.flatMap((it) => {
     const occ = occs[it.n - 1];
-    return occ ? [{ soc: occ.soc, match: it.match }] : [];
+    if (!occ) return [];
+    return [{ soc: occ.soc, match: it.match, ...(it.values_effect ? { valuesFit: it.values_effect, valuesNote: it.values_note } : {}) }];
   });
 }

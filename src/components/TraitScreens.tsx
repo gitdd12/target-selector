@@ -223,6 +223,7 @@ export function SummaryView({
                     <span className="rh-job">
                       {j.title}
                       {j.essence && <small>{j.essence}</small>}
+                      {j.envNote && <em className="rh-envnote">{j.envNote}</em>}
                     </span>
                     <span className={`pct ${fitTone(j.match)}`}>{j.match}%</span>
                   </li>

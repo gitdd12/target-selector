@@ -431,3 +431,4 @@ details.more dd{margin:0}
 .rh-env li::before{content:"";position:absolute;left:1px;top:4px;width:10px;height:10px;border:1.6px solid var(--ink);border-radius:50%}
 .rh-env li.avoid{color:var(--ink-soft)}
 .rh-env li.avoid::before{border:0;border-radius:0;width:12px;height:12px;top:3px;left:0;background:linear-gradient(45deg,transparent 44%,var(--ink) 44%,var(--ink) 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,var(--ink) 44%,var(--ink) 56%,transparent 56%)}
+.rh-envnote{display:block;margin-top:3px;font-style:normal;font-size:12.5px;font-weight:600;color:#9A4B2F;letter-spacing:-.02em}
