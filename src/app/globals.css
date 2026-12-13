@@ -455,3 +455,17 @@ details.more dd{margin:0}
 .rh-intro p b{font-weight:800}
 .rh-intro p.why{margin-top:6px;color:var(--ink-soft);font-size:13.5px}
 .rh-label small{display:block;margin-top:1px;font-size:12px;font-weight:500;opacity:.8;letter-spacing:-.02em}
+/* 검사 결과 첫 화면: 설명만(2026-12-13). 결과는 한 번 내리면 */
+.rintro{min-height:calc(100dvh - 50px);display:flex;flex-direction:column}
+.ri-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:20px}
+.ri-lead{margin:0;font-size:24px;font-weight:700;line-height:1.4;letter-spacing:-.05em;color:var(--ink-soft)}
+.ri-eq{display:flex;align-items:center;gap:12px;margin:18px 0 22px}
+.ri-eq .ck{background:var(--ink);color:#fff;border-radius:16px;padding:14px 22px;font-size:30px;font-weight:800;letter-spacing:-.04em}
+.ri-eq .ob{background:var(--card);border-radius:16px;padding:14px 22px;font-size:30px;font-weight:800;letter-spacing:-.04em}
+.ri-eq .x{font-size:26px;color:var(--ink-soft)}
+.ri-text{margin:0;font-size:22px;font-weight:600;line-height:1.5;letter-spacing:-.045em}
+.ri-text b{font-weight:800}
+.ri-why{margin:28px 0 0;font-size:15.5px;line-height:1.65;color:var(--ink-soft);letter-spacing:-.03em}
+.ri-next{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;font-weight:700;color:var(--ink-soft);text-decoration:none;padding-bottom:6px}
+.ri-next svg{width:22px;height:22px}
+.rhero{padding-top:18px}

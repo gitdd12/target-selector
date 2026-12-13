@@ -168,25 +168,37 @@ export function SummaryView({
   const shortName = (n: string) => n.replace(/\s*\(.*\)$/, "");
   return (
     <div className="app fade-in summary">
-      <section className="rhero">
+      <section className="rintro">
         <div className="eyebrow">검사 결과 · 시험판</div>
-        <h1 className="sum-title">당신의 결과지</h1>
-        <div className="rh-intro">
-          <div className="rh-eq" aria-label="물음표는 코어 곱하기 대상이고, 그 둘이 만나 좋아하는 일과 잘하는 일이 된다">
-            <span className="q">?</span>
-            <span className="op">=</span>
+        <div className="ri-body">
+          <p className="ri-lead">좋아하고 잘하는 일,
+            <br />그 이전에 있던 것은</p>
+          <div className="ri-eq" aria-label="코어 곱하기 대상">
             <span className="ck">코어</span>
-            <span className="op">×</span>
+            <span className="x">×</span>
             <span className="ob">대상</span>
-            <span className="op">→</span>
-            <span className="lk">좋아하는 일 · 잘하는 일</span>
           </div>
-          <p>
-            좋아하고 잘하는 일, 그 이전에 있던 것은 <b>코어</b>와 <b>대상</b>이에요. 둘이 만나는 곳에서 좋아하는 일과 잘하는 일이
-            생겨요.
+          <p className="ri-text">
+            둘이 만나는 곳에서
+            <br />
+            <b>좋아하는 일</b>과 <b>잘하는 일</b>이 생겨요.
           </p>
-          <p className="why">대상은 살면서 바뀌어도 코어는 잘 바뀌지 않는다고 봐요. 그래서 코어를 알면 언제든 나에게 맞는 일을 다시 찾을 수 있어요.</p>
+          <p className="ri-why">
+            대상은 살면서 바뀌어도 코어는 잘 바뀌지 않는다고 봐요.
+            <br />
+            그래서 코어를 알면 언제든 맞는 일을 다시 찾을 수 있어요.
+          </p>
         </div>
+        <a className="ri-next" href="#result">
+          내 결과 보기
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </a>
+      </section>
+
+      <section className="rhero" id="result">
+        <h1 className="sum-title">당신의 결과지</h1>
         <div className="rh-slot dark">
           <span className="rh-label">
             코어 후보<small>무슨 일을 하든 자꾸 택하게 되는 나만의 방식</small>
