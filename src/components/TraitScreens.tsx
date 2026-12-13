@@ -199,6 +199,7 @@ export function SummaryView({
 
       <section className="rhero" id="result">
         <h1 className="sum-title">당신의 결과지</h1>
+        <div className="rh-pair">
         <div className="rh-slot dark">
           <span className="rh-label">
             코어 후보<small>무슨 일을 하든 자꾸 택하게 되는 나만의 방식</small>
@@ -224,12 +225,13 @@ export function SummaryView({
             ))}
           </ul>
         </div>
+        </div>
         {t.fit.length > 0 && (
           <>
             <span className="rh-op">=</span>
             <div className="rh-fit">
               <span className="rh-label">
-                직무 적합도<small>내 코어가 그 직업의 핵심 업무와 얼마나 같은지</small>
+                직업<small>내 코어가 그 직업의 핵심 업무와 얼마나 같은지</small>
               </span>
               <ul>
                 {t.fit.map((j) => (
@@ -292,7 +294,7 @@ export function SummaryView({
             </p>
             {c.jobs.length > 0 && (
               <>
-                <div className="sec">{c.jobs.some((j) => j.match != null) ? "직무 적합도" : "이런 일에서 쓰여요 (예시)"}</div>
+                <div className="sec">{c.jobs.some((j) => j.match != null) ? "직업" : "이런 일에서 쓰여요 (예시)"}</div>
                 <div className="jobs">
                   {c.jobs.map((j) => (
                     <div className="job" key={j.title}>

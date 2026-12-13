@@ -475,3 +475,4 @@ details.more dd{margin:0}
 .rh-fit .rh-label{font-size:19px}
 .rh-job{font-size:16px}
 .rh-job .en{font-size:12px}
+.rh-pair{display:flex;flex-direction:column}
