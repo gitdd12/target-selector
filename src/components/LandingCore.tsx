@@ -176,7 +176,9 @@ export default function LandingCore({ needsCode, full }: { needsCode: boolean; f
       <div className={styles.bar}>
         <LandingV2Cta needsCode={needsCode} full={full} />
         <p className={styles.meta}>
-          무료 · 가입 없이 바로 · <Link href="/privacy">개인정보 안내</Link>
+          무료 · 가입 없이 바로
+          <br />
+          시작하면 <Link href="/privacy">개인정보 수집·이용</Link>에 동의하는 것으로 봐요
         </p>
       </div>
     </div>

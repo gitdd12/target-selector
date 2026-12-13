@@ -26,7 +26,7 @@
 .leaves{display:flex;gap:8px}
 .leaf{border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;font-size:15px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
 .job{border-radius:12px;background:var(--card);padding:9px 18px;font-size:15px;font-weight:800;color:var(--ink)}
-.sep{border:0;border-top:1px solid var(--line);margin:24px 0 18px}
+.sep{border:0;border-top:1px solid var(--line);margin:20px 0 14px}
 .st{margin:0 0 10px;font-size:20px;font-weight:700;letter-spacing:-.045em;line-height:1.42;color:var(--dim)}
 .st b{color:var(--ink);font-weight:800}
 .path{list-style:none;margin:0;padding:0;position:relative}
@@ -44,7 +44,7 @@
 /* 아래 고정 버튼 */
 .bar{flex:none;padding:10px 24px max(16px, env(safe-area-inset-bottom));background:#fff;display:flex;flex-direction:column;align-items:center}
 .bar > button{width:100%;min-height:56px;border-radius:16px;font-size:16.5px}
-.meta{margin:9px 0 0;font-size:13px;color:var(--dim)}
+.meta{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--dim);text-align:center}
 .meta a{color:inherit}
 
 /* 문장이 한 줄씩 차례로 나타남(그 화면이 보일 때) */
