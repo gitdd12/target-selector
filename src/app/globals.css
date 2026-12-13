@@ -469,3 +469,9 @@ details.more dd{margin:0}
 .ri-next{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;font-weight:700;color:var(--ink-soft);text-decoration:none;padding-bottom:6px}
 .ri-next svg{width:22px;height:22px}
 .rhero{padding-top:18px}
+/* 칸 이름을 설명보다 확실히 크게, 직무 적합도 제목을 키우고 직업 이름은 조금 줄임(2026-12-13) */
+.rh-label{font-size:16px;font-weight:800;letter-spacing:-.03em;margin-bottom:8px}
+.rh-label small{font-size:12px;font-weight:500;margin-top:2px}
+.rh-fit .rh-label{font-size:19px}
+.rh-job{font-size:16px}
+.rh-job .en{font-size:12px}
