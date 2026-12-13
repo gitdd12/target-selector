@@ -256,7 +256,7 @@ export function SummaryView({
         }}
       >
         {busy ? "준비 중…" : "인터뷰로 확정하기"}
-        <small>경험 이야기 2개 · 약 15분</small>
+        <small>경험 이야기 2개 · 약 10분</small>
       </button>
       {error && <div className="error-text">{error}</div>}
 
