@@ -171,8 +171,26 @@ export function SummaryView({
       <section className="rhero">
         <div className="eyebrow">검사 결과 · 시험판</div>
         <h1 className="sum-title">당신의 결과지</h1>
+        <div className="rh-intro">
+          <div className="rh-eq" aria-label="물음표는 코어 곱하기 대상이고, 그 둘이 만나 좋아하는 일과 잘하는 일이 된다">
+            <span className="q">?</span>
+            <span className="op">=</span>
+            <span className="ck">코어</span>
+            <span className="op">×</span>
+            <span className="ob">대상</span>
+            <span className="op">→</span>
+            <span className="lk">좋아하는 일 · 잘하는 일</span>
+          </div>
+          <p>
+            좋아하고 잘하는 일, 그 이전에 있던 것은 <b>코어</b>와 <b>대상</b>이에요. 둘이 만나는 곳에서 좋아하는 일과 잘하는 일이
+            생겨요.
+          </p>
+          <p className="why">대상은 살면서 바뀌어도 코어는 잘 바뀌지 않는다고 봐요. 그래서 코어를 알면 언제든 나에게 맞는 일을 다시 찾을 수 있어요.</p>
+        </div>
         <div className="rh-slot dark">
-          <span className="rh-label">코어 후보</span>
+          <span className="rh-label">
+            코어 후보<small>무슨 일을 하든 자꾸 택하게 되는 나만의 방식</small>
+          </span>
           {t.candidates.length > 1 ? (
             <ul className="rh-bullets">
               {t.candidates.map((c, i) => (
@@ -185,7 +203,9 @@ export function SummaryView({
         </div>
         <span className="rh-op">×</span>
         <div className="rh-slot">
-          <span className="rh-label">대상</span>
+          <span className="rh-label">
+            대상<small>그 방식을 쓰고 싶은 곳</small>
+          </span>
           <ul className={`rh-bullets${t.objects.length > 2 ? " rh-obj" : ""}`}>
             {t.objects.map((o) => (
               <li key={o.name}>{shortName(o.name)}</li>
@@ -196,7 +216,9 @@ export function SummaryView({
           <>
             <span className="rh-op">=</span>
             <div className="rh-fit">
-              <span className="rh-label">직무 적합도</span>
+              <span className="rh-label">
+                직무 적합도<small>내 코어가 그 직업의 핵심 업무와 얼마나 같은지</small>
+              </span>
               <ul>
                 {t.fit.map((j) => (
                   <li key={j.title}>

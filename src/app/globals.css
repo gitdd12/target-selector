@@ -443,3 +443,15 @@ details.more dd{margin:0}
 .ccard .job{align-items:flex-start}
 .ccard .job .pct{align-self:flex-start;margin-top:1px}
 .rh-fit li{align-items:center}
+/* 결과지 맨 위 설명(2026-12-13): 첫 페이지의 ?가 코어 × 대상이었다는 것과, 왜 코어로 찾는지 */
+.rh-intro{margin:0 0 14px}
+.rh-eq{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.rh-eq .q{width:30px;height:24px;border-radius:7px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:800}
+.rh-eq .op{font-size:14px;color:var(--ink-soft)}
+.rh-eq .ck{background:var(--ink);color:#fff;border-radius:7px;padding:2px 8px;font-size:13.5px;font-weight:800}
+.rh-eq .ob{background:var(--card);border-radius:7px;padding:2px 8px;font-size:13.5px;font-weight:800}
+.rh-eq .lk{border:1.5px solid var(--line);border-radius:7px;padding:1px 8px;font-size:13px;font-weight:700}
+.rh-intro p{margin:0;font-size:14.5px;line-height:1.6;letter-spacing:-.03em;color:var(--ink)}
+.rh-intro p b{font-weight:800}
+.rh-intro p.why{margin-top:6px;color:var(--ink-soft);font-size:13.5px}
+.rh-label small{display:block;margin-top:1px;font-size:12px;font-weight:500;opacity:.8;letter-spacing:-.02em}
