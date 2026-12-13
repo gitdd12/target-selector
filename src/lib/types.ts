@@ -399,6 +399,8 @@ export interface CoreJobs {
   core: number; // final.cores 순번(0부터)
   confirmed: JobEntry[]; // 확인된 대상에서 이어지는 일(A)
   other: JobEntry[]; // 아직 확인 안 된 대상에서 쓰이는 일(B−A)
+  // 2026-12-13, 검사부터 시작한 세션: 확인된 대상 + 고른 대상을 한 목록(confirmed)으로 보여 주고 other는 비운다
+  merged?: boolean;
   // 직접 해 보기 후보: 아직 확인 안 된 대상마다 1등 직업(일치도 순, 문턱 이상만)
   exploreObjects: { object: string; soc: string; name: string; match: number }[];
 }

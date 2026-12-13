@@ -3,6 +3,7 @@
 // 옛 방식(업무 문장 판정 → 직업 점수 → 근거 재확인 → 번역)은 완전히 대체됐다 — 더 이상 쓰지 않는다.
 import { getEssence, essenceDesc, matchCoresToEssences, totalBatchCount } from "./coreEssenceMatch";
 import { JOBS } from "./config";
+import { searchObjectsOf } from "./targets";
 import type { CoreJobs, JobEntry, JobWork, Session } from "./types";
 
 // ── 대상별 1등 ────────────────────────────────────────────────
@@ -117,6 +118,21 @@ function listsStage(s: Session) {
       ...(work.both?.includes(o.soc) ? { both: true } : {}),
       ...(o.valuesFit ? { valuesFit: o.valuesFit, valuesNote: o.valuesNote } : {}),
     });
+    // 검사부터 시작한 세션(2026-12-13): 확인된 대상과 검사에서 고른 대상을 하나의 "대상"으로 보고 한 목록으로 만든다.
+    // 검사에서 지운 대상의 직업은 넣지 않는다(본인 선택과 어긋난다). 해 볼 일(대상 탐색)은 고른 대상 중 아직 확인 안 된 것에서 뽑는다.
+    if (s.trait && s.targets) {
+      const objects = new Set<string>([...confirmed, ...searchObjectsOf(s.targets.survivors)]);
+      const pool = list.filter((o) => objects.has(o.object));
+      const poolTops = topPerObject(pool);
+      const poolTopSet = new Set(poolTops.map((o) => o.soc));
+      const merged = [...poolTops, ...pool.filter((o) => !poolTopSet.has(o.soc))].sort((a, b) => b.match - a.match);
+      const mergedSize = cores.length > 1 ? JOBS.mergedTwo : JOBS.mergedOne;
+      const exploreObjects = poolTops
+        .filter((o) => !confirmed.has(o.object))
+        .map((o) => ({ object: o.object, soc: o.soc, name: o.name, match: o.match }));
+      result.push({ core: ci, confirmed: merged.slice(0, mergedSize).map(toEntry), other: [], merged: true, exploreObjects });
+      return;
+    }
     const confirmedJobs = confirmedList.slice(0, size).map(toEntry);
     const otherJobs = otherList.slice(0, size).map(toEntry);
     const exploreObjects = tops.map((o) => ({ object: o.object, soc: o.soc, name: o.name, match: o.match }));

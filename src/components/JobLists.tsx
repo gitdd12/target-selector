@@ -32,13 +32,15 @@ export default function JobLists({ jobs, first }: { jobs: CoreJobs; first: boole
   // 예전 세션(v0.28 전, 옛 일치도 식)은 20 미만 직업도 저장돼 있어서 화면에서도 거른다.
   // 새 세션은 만들 때 이미 JOBS.minMatch로 걸러지므로, 옛 숫자 기준(20)으로만 거른다.
   const keep = (l: JobEntry[]) => l.filter((j) => j.match >= 20);
-  const groups: [string, JobEntry[]][] = [
-    [JOB_TEXT.confirmed, keep(jobs.confirmed)],
-    [JOB_TEXT.other, keep(jobs.other)],
-  ];
+  const groups: [string, JobEntry[]][] = jobs.merged
+    ? [[JOB_TEXT.merged, keep(jobs.confirmed)]]
+    : [
+        [JOB_TEXT.confirmed, keep(jobs.confirmed)],
+        [JOB_TEXT.other, keep(jobs.other)],
+      ];
   return (
     <div className={styles.jobLists}>
-      {first && <p className={styles.jobNote}>{JOB_TEXT.objectNote}</p>}
+      {first && <p className={styles.jobNote}>{jobs.merged ? JOB_TEXT.mergedNote : JOB_TEXT.objectNote}</p>}
       {groups.map(([title, list]) => (
         <div className={styles.jobGroup} key={title}>
           <h3>{title}</h3>

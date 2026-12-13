@@ -1,4 +1,4 @@
-import type { Target } from "./types";
+import type { SearchObject, Target } from "./types";
 
 // 대상 목록 v2 (2026-12-08). 처음 15개는 index.html에서 가져왔고, 이름을 다듬고 몇 개를 나누거나 더했다.
 // 대상으로 넣는 기준 (셋 다 통과해야 한다):
@@ -49,3 +49,33 @@ export const SCALE_LABELS: Record<number, string> = {
 
 export const RATE_SECONDS = 10; // 대상마다 10초 안에 답한다
 export const TARGET_COUNT = 4; // 이 개수 이하가 되면 멈출 수 있다(더 지워도 된다)
+
+// 검사 2부 대상(19개) → 직업 데이터의 대상 태그(검색용 대상 18개, SEARCH_OBJECTS). 2026-12-13.
+// 직업 데이터는 "무엇을 손에 쥐고 다루나"로 태깅돼 있고(작가 = 글·문서, 물리학자 = 수식, 경제학자 = 데이터·숫자),
+// 검사 대상은 관심 분야에 가까워서 하나가 여러 태그로 갈 수 있다. 직업 목록에서 "고른 대상"을 태그로 옮길 때만 쓴다.
+export const TARGET_TO_SEARCH: Record<number, SearchObject[]> = {
+  1: ["신체"],
+  2: ["재료"],
+  3: ["기계·장비"],
+  4: ["공간"],
+  5: ["그림·이미지·디자인", "재료", "물건"],
+  6: ["생물", "신체"],
+  7: ["사람·관계"],
+  8: ["글·문서"],
+  9: ["데이터·숫자"],
+  10: ["코드"],
+  11: ["수식"],
+  12: ["수식", "재료", "데이터·숫자"],
+  13: ["그림·이미지·디자인"],
+  14: ["소리·음악"],
+  15: ["영상"],
+  16: ["재료", "물건"],
+  17: ["글·문서", "영상", "그림·이미지·디자인"],
+  18: ["개념·전략·규칙", "글·문서", "조직·프로젝트"],
+  19: ["돈·재무", "데이터·숫자"],
+};
+
+/** 고른 대상(검사 2부에서 남긴 것)을 직업 데이터의 대상 태그로 옮긴다. */
+export function searchObjectsOf(targets: Target[]): Set<SearchObject> {
+  return new Set(targets.flatMap((t) => TARGET_TO_SEARCH[t.id] ?? []));
+}
