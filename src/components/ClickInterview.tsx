@@ -38,6 +38,9 @@ export default function ClickInterview({ id }: { id: string }) {
   const [click, setClick] = useState<Click | null>(null);
   const [meta, setMeta] = useState<Meta | null>(null);
   const [busy, setBusy] = useState("");
+  // 보기를 못 만들 만큼 행동이 안 보이는 경험이면 한 번 다시 묻는다(원래 답 + 질문). 그래도 없으면 다른 일을 부탁한다.
+  const [follow, setFollow] = useState<{ original: string; question: string } | null>(null);
+  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
   const call = useCallback(
@@ -109,7 +112,20 @@ export default function ClickInterview({ id }: { id: string }) {
         done={done}
         targets={click.targets}
         cores={(click.cores ?? []).map((k) => k.core)}
-        onSubmit={(text) => call({ action: "options", experience: text }, "보기를 만드는 중…")}
+        follow={follow}
+        notice={notice}
+        onSubmit={async (text) => {
+          const followedUp = !!follow;
+          const experience = follow ? `${follow.original} / (다시 물음: ${follow.question}) ${text}` : text;
+          setNotice("");
+          const d = await call({ action: "options", experience, followedUp }, "보기를 만드는 중…");
+          if (!d) return;
+          if (d.followup) setFollow({ original: text, question: d.followup });
+          else {
+            setFollow(null);
+            if (d.noOptions) setNotice("이 일로는 보기를 만들기 어려웠어요. 다른 일을 하나 말해 주세요.");
+          }
+        }}
         onFinish={() => call({ action: "jobs" }, "직업을 찾는 중… (30초~1분)")}
       />
     );
@@ -169,6 +185,8 @@ function ExperienceInput({
   done,
   targets,
   cores,
+  follow,
+  notice,
   onSubmit,
   onFinish,
 }: {
@@ -177,6 +195,8 @@ function ExperienceInput({
   done: number;
   targets: string[];
   cores: string[];
+  follow: { original: string; question: string } | null;
+  notice: string;
   onSubmit: (t: string) => void;
   onFinish: () => void;
 }) {
@@ -198,8 +218,18 @@ function ExperienceInput({
         )}
       </div>
       <p className={styles.step}>{`경험 ${done + 1}`}</p>
-      <h1 className={styles.title}>{first ? "최근에 몰입했던 일, 기억에 남거나 재미있었던 일 아무거나 말해 주세요" : "또 다른 일 하나 더 말해 주세요"}</h1>
-      <p className={styles.sub}>알바나 취미, 단순히 드라마 같은 걸 본 것도 괜찮아요.</p>
+      {follow ? (
+        <>
+          <blockquote className={styles.quote}>{follow.original}</blockquote>
+          <h1 className={styles.title}>{follow.question}</h1>
+        </>
+      ) : (
+        <>
+          <h1 className={styles.title}>{first ? "최근에 몰입했던 일, 기억에 남거나 재미있었던 일 아무거나 말해 주세요" : "또 다른 일 하나 더 말해 주세요"}</h1>
+          <p className={styles.sub}>알바나 취미, 단순히 드라마 같은 걸 본 것도 괜찮아요.</p>
+        </>
+      )}
+      {notice && <p className={styles.notice}>{notice}</p>}
       {canMore && (
         <>
           <textarea
@@ -215,7 +245,14 @@ function ExperienceInput({
       )}
       <div className={styles.bar}>
         {canMore && (
-          <button className={styles.primary} disabled={!text.trim()} onClick={() => onSubmit(text.trim())}>
+          <button
+            className={styles.primary}
+            disabled={!text.trim()}
+            onClick={() => {
+              onSubmit(text.trim());
+              setText("");
+            }}
+          >
             다음
           </button>
         )}

@@ -56,7 +56,13 @@ export async function POST(req: Request, { params }: Ctx) {
         if (text.length < 1) return json({ error: "bad_request", message: "경험을 적어 주세요." }, 400);
         if (c.experiences.length >= LIMITS.experiences) return json({ error: "bad_request", message: "경험은 최대 3개까지예요." }, 400);
         if (c.jobs) return json({ error: "bad_request", message: "이미 결과가 나왔어요." }, 400);
-        const out = await generateOptions(s, text);
+        const followedUp = body.followedUp === true;
+        const out = await generateOptions(s, text, followedUp);
+        if (!out.options.length) {
+          logEvent(s, "click_followup", `${text} → ${out.followup ?? "(보기 없음)"}`);
+          // 보기를 못 만들면 경험을 저장하지 않고 다시 묻는다(한 번). 그래도 없으면 다른 경험을 부탁한다.
+          return json({ ...view(c), followup: out.followup ?? null, noOptions: !out.followup });
+        }
         c.experiences.push({ text, objects: out.objects, options: out.options, picks: [], at: new Date().toISOString() });
         logEvent(s, "click_experience", `${text} → ${out.options.map((o) => o.core).join(",")}`);
         return json(view(c));
