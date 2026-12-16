@@ -18,7 +18,7 @@ type Click = {
   jobsError?: string;
   feedback?: "yes" | "no";
 };
-type Meta = { targets: { short: string; hint: string }[]; activities: string[]; limits: { experiences: number; picks: number } };
+type Meta = { activities: string[]; limits: { experiences: number; picks: number } };
 
 const PAGE = 6;
 
@@ -87,7 +87,7 @@ export default function ClickInterview({ id }: { id: string }) {
   let body: React.ReactNode;
   if (click.jobs) body = <Results click={click} onFeedback={(v) => call({ action: "feedback", value: v })} />;
   else if (busy.startsWith("직업")) body = <Loading text={busy} />;
-  else if (click.targets.length === 0) body = <Targets meta={meta} onDone={(t) => call({ action: "targets", targets: t })} />;
+  else if (click.targets.length === 0) body = <GoTargets id={id} />;
   else if (pending >= 0)
     body = (
       <Options
@@ -138,38 +138,26 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
+// 대상은 기존 대상 검사(public/quiz.html, 2부만)로 고른다. 끝나면 이 화면으로 돌아온다.
+function GoTargets({ id }: { id: string }) {
+  const href = `/quiz.html?sid=${encodeURIComponent(id)}&mode=click`;
+  useEffect(() => {
+    window.location.replace(href);
+  }, [href]);
+  return (
+    <div className={styles.loading}>
+      <p>끌리는 대상 고르기로 이동하는 중…</p>
+      <a href={href}>바로 가기</a>
+    </div>
+  );
+}
+
 function Loading({ text }: { text: string }) {
   return (
     <div className={styles.loading}>
       <div className={styles.spinner} />
       <p>{text}</p>
     </div>
-  );
-}
-
-// ── 1. 대상 ──
-function Targets({ meta, onDone }: { meta: Meta; onDone: (t: string[]) => void }) {
-  const [sel, setSel] = useState<string[]>([]);
-  const toggle = (t: string) => setSel((s) => (s.includes(t) ? s.filter((x) => x !== t) : s.length >= 5 ? s : [...s, t]));
-  return (
-    <section>
-      <p className={styles.step}>먼저</p>
-      <h1 className={styles.title}>끌리는 대상을 골라 주세요</h1>
-      <p className={styles.sub}>돈이나 직업을 떠나서, 그것 자체가 끌리는 것. 최대 5개.</p>
-      <div className={styles.chips}>
-        {meta.targets.map((t) => (
-          <button key={t.short} className={`${styles.chip} ${sel.includes(t.short) ? styles.on : ""}`} onClick={() => toggle(t.short)}>
-            <span>{t.short}</span>
-            {t.hint && <small>{t.hint}</small>}
-          </button>
-        ))}
-      </div>
-      <div className={styles.bar}>
-        <button className={styles.primary} disabled={sel.length === 0} onClick={() => onDone(sel)}>
-          다음
-        </button>
-      </div>
-    </section>
   );
 }
 
@@ -258,7 +246,7 @@ function Options({
   const [stage, setStage] = useState<"choose" | "confirm">("choose");
   const [qi, setQi] = useState(0); // 확인 중인 보기 번호
   const [sub, setSub] = useState<"vol" | "rep">("vol");
-  const [rep, setRep] = useState<string[]>([]);
+  const [rep, setRep] = useState("");
 
   const pages = Math.ceil(exp.options.length / PAGE);
   const shown = useMemo(() => shuffled(exp.options.slice(page * PAGE, page * PAGE + PAGE), index * 7 + page + 1), [exp.options, page, index]);
@@ -294,7 +282,7 @@ function Options({
       if (qi + 1 < all.length) {
         setQi(qi + 1);
         setSub("vol");
-        setRep([]);
+        setRep("");
       } else onSubmit(all);
     };
     return (
@@ -330,20 +318,17 @@ function Options({
         ) : (
           <>
             <h2 className={styles.title2}>다른 데서도 이런 적 있어요?</h2>
-            <p className={styles.sub}>있으면 어디서였는지 골라 주세요. 여러 개 골라도 돼요.</p>
-            <div className={styles.chips}>
-              {meta.activities.map((a) => (
-                <button
-                  key={a}
-                  className={`${styles.chipSmall} ${rep.includes(a) ? styles.on : ""}`}
-                  onClick={() => setRep((r) => (r.includes(a) ? r.filter((x) => x !== a) : [...r, a]))}
-                >
-                  {a}
-                </button>
-              ))}
-            </div>
+            <p className={styles.sub}>있으면 어디서였는지 짧게 적어 주세요.</p>
+            <input
+              className={styles.inputLine}
+              style={{ width: "100%", boxSizing: "border-box" }}
+              placeholder="예: 게임 할 때, 과제 검토할 때"
+              maxLength={120}
+              value={rep}
+              onChange={(e) => setRep(e.target.value)}
+            />
             <div className={styles.bar}>
-              <button className={styles.primary} disabled={rep.length === 0} onClick={() => next({ ...sel[qi], repeat: rep })}>
+              <button className={styles.primary} disabled={!rep.trim()} onClick={() => next({ ...sel[qi], repeat: [rep.trim()] })}>
                 다음
               </button>
               <button className={styles.secondary} onClick={() => next({ ...sel[qi], repeat: [] })}>
@@ -400,7 +385,7 @@ function Options({
           onClick={() => {
             setQi(0);
             setSub("vol");
-            setRep([]);
+            setRep("");
             setStage("confirm");
           }}
         >

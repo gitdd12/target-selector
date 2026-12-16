@@ -55,7 +55,7 @@
     </div>
   </section>
   <section class="card objc" id="elim" hidden aria-live="polite">
-    <div class="num">2부 · 줄이기</div>
+    <div class="num" id="enum">2부 · 줄이기</div>
     <p class="q">덜 끌리는 대상을 지워 주세요</p>
     <p class="note" id="emsg"></p>
     <div class="chips" id="echips"></div>
@@ -103,6 +103,7 @@ let st={a:{},v:{},av:{},cur:0,o:{},ot:{},oc:0,el:[],ed:0};
 const $=id=>document.getElementById(id);
 // 서비스 판(public/quiz.html)에서만 SERVICE가 있다: 다 마치면 결과 화면 대신 서버로 보내고 세션 화면으로 돌아간다.
 const SV=typeof SERVICE!=="undefined"?SERVICE:null;
+if(SV&&SV.mode==="click"){const e=document.getElementById("enum");if(e)e.textContent="줄이기"}
 if(SV){document.body.classList.add("sv");if(!SV.test)document.querySelector(".tabs").hidden=true;for(const h of document.querySelectorAll(".sheet .hint"))h.textContent="칸을 누르면 그 문항으로 가요. 답은 다 마치면 코어 찾기로 보내져요.";}
 // 다 마치면 지금 화면은 그대로 두고 뒤를 흐리게 한 뒤 "수고했어요!" 창을 띄우고, 답을 보낸 뒤 결과(요약판)로 넘어간다(v0.5: 선택 없음).
 async function svSend(){
@@ -216,7 +217,7 @@ function oShow(i){
   st.oc=i;save();ophase=true;
   const o=OBJECTS[i];
   $("ointro").hidden=true;$("oask").hidden=false;$("tbar").hidden=false;
-  $("onum").textContent="2부 · "+(i+1)+" / "+OBJECTS.length;
+  $("onum").textContent=(SV&&SV.mode==="click"?"":"2부 · ")+(i+1)+" / "+OBJECTS.length;
   $("oicons").innerHTML=icn(o[0]);
   $("otext").textContent=o[1];
   $("osub").textContent=o[2]?"("+o[2]+")":" ";
@@ -249,7 +250,7 @@ function oBegin(){
   $("popts").innerHTML=dots(0,"data-p",OLAB_ARR);
   const i=oNext();
   if(i<0){$("objc").hidden=true;results();return}
-  $("ointro").hidden=false;$("oask").hidden=true;$("onum").textContent="2부 · 끌리는 대상";
+  $("ointro").hidden=false;$("oask").hidden=true;$("onum").textContent=SV&&SV.mode==="click"?"끌리는 대상":"2부 · 끌리는 대상";
   $("tfill").style.width="100%";
   window.scrollTo(0,0);
 }
@@ -279,7 +280,7 @@ $("tab1").addEventListener("click",()=>{oStop();ophase=false;$("intro").hidden=t
 $("tab2").addEventListener("click",()=>{oStop();ophase=false;$("intro").hidden=true;$("elim").hidden=true;st.started=1;st.test=1;save();if(oNext()>=0)oBegin();else if(!st.ed)eBegin();else{$("wrap").hidden=true;$("objc").hidden=true;results()}});
 window.claude?.hot?.snapshot?.(()=>st);
 function enter(){$("intro").hidden=true;$("wrap").hidden=false;st.started=1;save()}
-const start=d=>{load(d);enter();show();if(!ITEMS.some(it=>!st.a[it[0]]))results()};
+const start=d=>{load(d);if(SV&&SV.mode==="click"){$("tab2").click();return}enter();show();if(!ITEMS.some(it=>!st.a[it[0]]))results()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
 }
 </script>

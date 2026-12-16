@@ -34,10 +34,20 @@ export async function POST(req: Request, { params }: Ctx) {
     const exp = (i: unknown) => c.experiences[Number(i)];
 
     switch (action) {
-      case "targets": {
-        const allowed = new Set(TARGETS.map((t) => t.short));
-        const list = Array.isArray(body.targets) ? body.targets.map((x) => String(x)).filter((x) => allowed.has(x)) : [];
-        c.targets = [...new Set(list)].slice(0, 5);
+      case "quizTargets": {
+        // 기존 대상 검사(public/quiz.html?mode=click)의 결과: 대상마다 끌림 점수(1~7)와 지우고 남긴 대상 id
+        const byId = new Map(TARGETS.map((t) => [t.id, t.short]));
+        const kept = Array.isArray(body.kept) ? body.kept.map((x) => byId.get(Number(x))).filter((x): x is string => !!x) : [];
+        if (!kept.length) return json({ error: "bad_request", message: "대상을 하나 이상 남겨 주세요." }, 400);
+        c.targets = [...new Set(kept)].slice(0, 6);
+        const ratings: Record<string, number> = {};
+        if (body.objects && typeof body.objects === "object") {
+          for (const [k, v] of Object.entries(body.objects as Record<string, unknown>)) {
+            const name = byId.get(Number(k));
+            if (name && typeof v === "number") ratings[name] = v;
+          }
+        }
+        c.targetRatings = ratings;
         logEvent(s, "click_targets", c.targets.join(" / "));
         return json(view(c));
       }
@@ -69,7 +79,7 @@ export async function POST(req: Request, { params }: Ctx) {
             text: clip(p.text, 200),
             ...(p.custom ? { custom: true } : {}),
             ...(p.voluntary === "self" || p.voluntary === "required" ? { voluntary: p.voluntary } : {}),
-            repeat: Array.isArray(p.repeat) ? p.repeat.map((x) => clip(x, 40)).filter(Boolean).slice(0, 10) : [],
+            repeat: Array.isArray(p.repeat) ? p.repeat.map((x) => clip(x, 120)).filter(Boolean).slice(0, 5) : [],
           }));
         e.picks = picks;
         e.skipped = picks.length === 0;

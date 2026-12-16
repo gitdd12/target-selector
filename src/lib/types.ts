@@ -451,7 +451,7 @@ export interface ClickPick {
   text: string; // 참가자가 고른 보기 문장, 또는 직접 입력
   custom?: boolean; // 직접 입력이었는지
   voluntary?: "self" | "required"; // 보탬: 스스로 더 했다 / 해야 해서 했다
-  repeat?: string[]; // 반복: 다른 데서도 했다고 고른 활동(빈 배열 = 없어요)
+  repeat?: string[]; // 반복: 다른 데서도 했다고 직접 적은 곳(빈 배열 = 없어요)
 }
 export interface ClickExperience {
   text: string; // "시키지 않아도 자꾸 하게 되는 것"
@@ -480,7 +480,8 @@ export interface ClickJob {
 }
 export interface ClickInterview {
   startedAt: string;
-  targets: string[]; // 끌린다고 고른 대상(짧은 이름)
+  targets: string[]; // 끌린다고 고른 대상(짧은 이름) — 기존 대상 검사(quiz.html?mode=click)에서 남긴 것
+  targetRatings?: Record<string, number>; // 대상마다 끌림 점수(1~7)
   experiences: ClickExperience[];
   cores?: ClickCore[];
   jobs?: ClickJob[];

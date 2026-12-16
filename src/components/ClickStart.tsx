@@ -41,7 +41,9 @@ export default function ClickStart() {
       try {
         localStorage.setItem(KEY, data.id);
       } catch {}
-      router.push(`/c/${data.id}`);
+      // 대상 검사는 정적 페이지(public/quiz.html)라 라우터 대신 주소로 이동한다
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.href = `/quiz.html?sid=${encodeURIComponent(data.id)}&mode=click`;
     } catch (e) {
       setError(e instanceof Error ? e.message : "시작하지 못했어요.");
       setBusy(false);
@@ -54,7 +56,7 @@ export default function ClickStart() {
         <p className={styles.step}>코어 찾기</p>
         <h1 className={styles.title}>시키지 않아도 자꾸 하게 되는 것에서 맞는 일을 찾아요</h1>
         <p className={styles.sub}>
-          경험 2개를 떠올리고, 보기에서 고르기만 하면 돼요. 약 3~4분.
+          끌리는 대상을 고르고(약 3분), 경험 2개를 떠올려 보기에서 고르면 돼요(약 3~4분).
           <br />
           시작하면 <a href="/privacy">개인정보 수집·이용</a>에 동의하는 것으로 봐요.
         </p>
