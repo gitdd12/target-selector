@@ -108,6 +108,7 @@ export default function ClickInterview({ id }: { id: string }) {
         count={exps.length}
         done={done}
         targets={click.targets}
+        cores={(click.cores ?? []).map((k) => k.core)}
         onSubmit={(text) => call({ action: "options", experience: text }, "보기를 만드는 중…")}
         onFinish={() => call({ action: "jobs" }, "직업을 찾는 중… (30초~1분)")}
       />
@@ -167,6 +168,7 @@ function ExperienceInput({
   count,
   done,
   targets,
+  cores,
   onSubmit,
   onFinish,
 }: {
@@ -174,6 +176,7 @@ function ExperienceInput({
   count: number;
   done: number;
   targets: string[];
+  cores: string[];
   onSubmit: (t: string) => void;
   onFinish: () => void;
 }) {
@@ -182,11 +185,21 @@ function ExperienceInput({
   const first = done === 0;
   return (
     <section>
-      <p className={styles.step}>{first ? "경험 1" : `경험 ${done + 1}`}</p>
-      <h1 className={styles.title}>{first ? "시키지 않아도 자꾸 하게 되는 게 뭐예요?" : "다른 데서도 자꾸 하게 되는 게 있어요?"}</h1>
-      <p className={styles.sub}>
-        {first ? `고른 대상(${targets.join(", ")})과 관련된 것이면 좋아요. 일, 공부, 게임, 취미, 어릴 때 무엇이든.` : "앞과 다른 경험이면 좋아요. 대상이 달라도 괜찮아요."}
-      </p>
+      <div className={styles.context}>
+        <div>
+          <span className={styles.ctxLabel}>고른 대상</span>
+          <span>{targets.join(", ")}</span>
+        </div>
+        {cores.length > 0 && (
+          <div>
+            <span className={styles.ctxLabel}>코어 후보</span>
+            <span>{cores.join(", ")}</span>
+          </div>
+        )}
+      </div>
+      <p className={styles.step}>{`경험 ${done + 1}`}</p>
+      <h1 className={styles.title}>{first ? "최근에 몰입했던 일, 기억에 남거나 재미있었던 일 아무거나 말해 주세요" : "또 다른 일 하나 더 말해 주세요"}</h1>
+      <p className={styles.sub}>알바나 취미, 단순히 드라마 본 것도 괜찮아요.</p>
       {canMore && (
         <>
           <div className={styles.chips}>
@@ -200,7 +213,7 @@ function ExperienceInput({
             className={styles.input}
             rows={3}
             maxLength={300}
-            placeholder="예: 친구들이랑 롤 할 때 판 끝나고 리플레이 다시 봐요"
+            placeholder="예: 요즘 롤 하는데 판 끝나면 리플레이를 다시 봐요"
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
