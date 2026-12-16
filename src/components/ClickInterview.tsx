@@ -199,16 +199,9 @@ function ExperienceInput({
       </div>
       <p className={styles.step}>{`경험 ${done + 1}`}</p>
       <h1 className={styles.title}>{first ? "최근에 몰입했던 일, 기억에 남거나 재미있었던 일 아무거나 말해 주세요" : "또 다른 일 하나 더 말해 주세요"}</h1>
-      <p className={styles.sub}>알바나 취미, 단순히 드라마 본 것도 괜찮아요.</p>
+      <p className={styles.sub}>알바나 취미, 단순히 드라마 같은 걸 본 것도 괜찮아요.</p>
       {canMore && (
         <>
-          <div className={styles.chips}>
-            {meta.activities.map((a) => (
-              <button key={a} className={styles.chipSmall} onClick={() => setText((t) => (t ? `${t}, ${a}` : a))}>
-                {a}
-              </button>
-            ))}
-          </div>
           <textarea
             className={styles.input}
             rows={3}
@@ -217,7 +210,7 @@ function ExperienceInput({
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
-          <p className={styles.hint}>짧게 적어도 돼요. 활동 이름만 적어도 보기를 만들어 드려요.</p>
+          <p className={styles.hint}>짧게 적어도 돼요.</p>
         </>
       )}
       <div className={styles.bar}>
