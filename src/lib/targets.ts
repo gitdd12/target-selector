@@ -13,7 +13,7 @@ import type { SearchObject, Target } from "./types";
 //          "투자, 장사"는 사고팔고 거는 행동이라 코어 쪽이다(기준 1). 대신 가리킬 수 있는 "경제, 시장"을
 //          사회에서 떼어 냈다. "돈의 흐름"은 돈을 갖고 싶은 마음이 아니라 돈이 움직이는 방식에 대한 관심이다.
 export const TARGET_LIST: Target[] = [
-  { id: 1, category: "물질", name: "신체 (움직임, 자세, 운동, 체력)" },
+  { id: 1, category: "물질", name: "신체 활동 (움직임, 자세, 운동, 체력)" },
   { id: 2, category: "물질", name: "음식 (요리, 맛, 식재료)" },
   { id: 3, category: "물질", name: "기계·장비 (가전, 차량, 공구, 설비)" },
   { id: 4, category: "물질", name: "공간 (방, 매장, 건물, 무대)" },
@@ -35,7 +35,7 @@ export const TARGET_LIST: Target[] = [
 ];
 
 // 대상 평가 안내문에 붙이는 문장. 돈이 걸려서 끌리는 것을 걸러 낸다.
-export const TARGET_INSTRUCTION = "돈이나 직업을 떠나서, 그것 자체가 얼마나 끌리는지 골라 주세요.";
+export const TARGET_INSTRUCTION = "돈이나 직업은 생각하지 말고, 딱 봤을 때 끌리는 정도를 골라 주세요."; // 2026-12-16
 
 export const SCALE_LABELS: Record<number, string> = {
   1: "매우 안 끌린다",

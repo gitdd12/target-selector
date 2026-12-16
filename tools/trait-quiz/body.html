@@ -30,20 +30,18 @@
     <div class="num" id="onum">2부 · 끌리는 대상</div>
     <div id="ointro">
       <ol class="steps">
-        <li><span class="si" data-i="s1"></span><span>내가 <b>엄청난 부자</b>라서 돈이 더 이상 중요하지 않다고 생각해 보세요.</span></li>
-        <li><span class="si" data-i="s2"></span><span>그때 이 대상을 <b>다루는 직업</b>을 갖는다면 얼마나 끌릴지 골라 주세요.</span></li>
-        <li><span class="si" data-i="s3"></span><span>대상마다 <b>10초</b> 안에, 바로 드는 느낌대로 골라 주세요.</span></li>
+        <li><span class="si" data-i="s1"></span><span><b>돈이나 직업은 생각하지 말고</b>, 딱 봤을 때 끌리는 정도를 골라 주세요.</span></li>
+        <li><span class="si" data-i="s3"></span><span>1번은 천천히 골라도 돼요. <b>2번부터는 대상마다 10초</b> 안에, 바로 드는 느낌대로 골라 주세요.</span></li>
       </ol>
       <div class="practice">
-        <p class="ptag">연습 · 결과에 반영되지 않아요 · 시간 제한 없음</p>
+        <p class="ptag" id="ptag">1번</p>
         <div class="icons" id="picons" aria-hidden="true"></div>
-        <p class="q">커피</p>
-        <p class="legend">(원두, 음료, 카페)</p>
-        <p class="hint2">예: 커피를 다루는 직업 → 바리스타, 원두 감별사, 카페 사장</p>
+        <p class="q" id="ptext"></p>
+        <p class="legend" id="psub"></p>
         <div class="dots" id="popts"></div>
         <div class="dotlab"><span class="l">별로다</span><span class="m">보통</span><span class="r">끌린다</span></div>
       </div>
-      <div class="nav"><button class="btn main" id="ostart" type="button">시작하기</button></div>
+      <div class="nav"><button class="btn main" id="ostart" type="button" disabled>다음</button></div>
     </div>
     <div id="oask" hidden>
       <div class="icons" id="oicons" aria-hidden="true"></div>
@@ -223,7 +221,7 @@ function oShow(i){
   $("osub").textContent=o[2]?"("+o[2]+")":" ";
   const v=st.o[o[0]];
   $("oopts").innerHTML=dots(v,"data-o",OLAB_ARR);
-  $("oprev").disabled=i===0;
+  $("oprev").disabled=i<=1; // 1번은 첫 화면에서 골랐다
   oStop();ostart=Date.now();
   const f=$("tfill");f.style.transition="none";f.style.width="100%";f.classList.remove("low");
   otimer=setInterval(()=>{
@@ -245,16 +243,19 @@ function oPick(n,timeout){
 }
 function oBegin(){
   $("wrap").hidden=true;$("objc").hidden=false;$("res").hidden=true;$("tbar").hidden=true;
-  $("picons").innerHTML=icn(0);
+  // 1번(첫 대상)은 시간 제한 없이 이 화면에서 고르고 결과에 그대로 들어간다(2026-12-16). 2번부터 10초.
+  const f0=OBJECTS[0];
+  $("picons").innerHTML=icn(f0[0]);$("ptext").textContent=f0[1];$("psub").textContent=f0[2]?"("+f0[2]+")":" ";
   for(const el of document.querySelectorAll(".si"))el.innerHTML=icn(el.dataset.i);
-  $("popts").innerHTML=dots(0,"data-p",OLAB_ARR);
+  $("popts").innerHTML=dots(st.o[f0[0]]||0,"data-p",OLAB_ARR);
+  $("ostart").disabled=st.o[f0[0]]===undefined;
   const i=oNext();
   if(i<0){$("objc").hidden=true;results();return}
   $("ointro").hidden=false;$("oask").hidden=true;$("onum").textContent=SV&&SV.mode==="click"?"끌리는 대상":"2부 · 끌리는 대상";
   $("tfill").style.width="100%";
   window.scrollTo(0,0);
 }
-$("popts").addEventListener("click",e=>{const x=e.target.closest(".dotb");if(!x)return;$("popts").innerHTML=dots(+x.dataset.p,"data-p",OLAB_ARR)});
+$("popts").addEventListener("click",e=>{const x=e.target.closest(".dotb");if(!x)return;const v=+x.dataset.p,id0=OBJECTS[0][0];st.o[id0]=v;st.ot[id0]=false;save();$("popts").innerHTML=dots(v,"data-p",OLAB_ARR);$("ostart").disabled=false});
 $("ostart").addEventListener("click",()=>{const i=oNext();if(i>=0)oShow(i)});
 $("oopts").addEventListener("click",e=>{const b=e.target.closest(".dotb");if(b)oPick(+b.dataset.o,false)});
 $("oprev").addEventListener("click",()=>{if(st.oc>0){const p=st.oc-1;delete st.o[OBJECTS[p][0]];oShow(p)}});
