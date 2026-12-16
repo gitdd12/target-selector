@@ -445,6 +445,51 @@ export const TraitCompareSchema = z.object({
 });
 export type TraitCompare = z.infer<typeof TraitCompareSchema>;
 
+// ── 클릭형 인터뷰 (2026-12-16, src/lib/click.ts) ──
+export interface ClickPick {
+  core: string; // 코어 이름(17개 중)
+  text: string; // 참가자가 고른 보기 문장, 또는 직접 입력
+  custom?: boolean; // 직접 입력이었는지
+  voluntary?: "self" | "required"; // 보탬: 스스로 더 했다 / 해야 해서 했다
+  repeat?: string[]; // 반복: 다른 데서도 했다고 고른 활동(빈 배열 = 없어요)
+}
+export interface ClickExperience {
+  text: string; // "시키지 않아도 자꾸 하게 되는 것"
+  objects: string[]; // 이 경험이 다루는 대상(대상 19개의 짧은 이름)
+  options: { core: string; text: string }[]; // 보기(그럴듯한 순서)
+  picks: ClickPick[];
+  skipped?: boolean; // "잘 모르겠어요"로 넘김
+  at: string;
+}
+export interface ClickCore {
+  core: string;
+  signals: string[]; // 만족 / 보탬 / 반복
+  confirmed: boolean; // 신호 2개 이상
+  picks: number;
+  phrases: string[];
+  repeatPlaces: string[];
+  crossExperience: boolean; // 다른 경험에서도 고름(H1 기록용)
+}
+export interface ClickJob {
+  soc: string;
+  name: string;
+  core: string;
+  fit: "잘 맞음" | "어느 정도" | "약함";
+  reason: string;
+  essence: string;
+}
+export interface ClickInterview {
+  startedAt: string;
+  targets: string[]; // 끌린다고 고른 대상(짧은 이름)
+  experiences: ClickExperience[];
+  cores?: ClickCore[];
+  jobs?: ClickJob[];
+  jobsError?: string;
+  finishedAt?: string;
+  feedback?: "yes" | "no";
+  feedbackNote?: string;
+}
+
 export interface Session {
   id: string;
   createdAt: string;
@@ -460,6 +505,7 @@ export interface Session {
   // 인터뷰 시작 전 입력(선택). 유명인 사례의 시대·분야를 맞추는 데만 쓴다.
   profile: { ageBand?: string };
   targets?: TargetSelection;
+  click?: ClickInterview; // 클릭형 인터뷰(2026-12-16)
   // ── 검사(질문흐름 v0.35) ──
   trait?: TraitResult;
   // 성향 점수로 만든 코어 후보(지시문 출력 그대로 + 지시문 버전). 요약판과 인터뷰 단서로 쓴다

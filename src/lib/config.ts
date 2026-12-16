@@ -16,6 +16,10 @@ export const MODELS = {
   compare: process.env.MODEL_COMPARE ?? SONNET,
   // 요약판 문구(한 줄 요약, 일상 장면, 직업 예시). 예시 문구라 Sonnet
   framer: process.env.MODEL_FRAMER ?? SONNET,
+  // 클릭형 인터뷰(2026-12-16): 경험 → 코어 보기 만들기, 직접 입력 분류, 직업 후보 추리기. 응답 속도가 중요해서 Sonnet
+  click: process.env.MODEL_CLICK ?? SONNET,
+  // 클릭형 인터뷰의 직업 순위 매기기(추린 40개 → 10개)
+  clickRank: process.env.MODEL_CLICK_RANK ?? OPUS,
 };
 
 export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
@@ -31,6 +35,8 @@ export const EFFORT: Record<keyof typeof MODELS, Effort> = {
   deriver: "high",
   compare: "medium",
   framer: "medium",
+  click: "low",
+  clickRank: "medium",
 };
 
 // 베타 참가자 수 상한(운영자가 결과지를 직접 검토하는 인력의 한계). 환경변수 MAX_SESSIONS로 바꾼다.
