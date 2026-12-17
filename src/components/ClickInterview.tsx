@@ -9,7 +9,7 @@ type Option = { core: string; text: string };
 type Pick = { core: string; text: string; custom?: boolean; voluntary?: "self" | "required"; repeat?: string[] };
 type Experience = { text: string; objects: string[]; options: Option[]; picks: Pick[]; skipped?: boolean };
 type Core = { core: string; signals: string[]; confirmed: boolean; phrases: string[] };
-type Job = { soc: string; name: string; core: string; fit: string; reason: string; essence: string; shape?: string; reaction?: "like" | "dislike"; fresh?: boolean };
+type Job = { soc: string; name: string; core: string; fit: string; reason: string; shape?: string; reaction?: "like" | "dislike"; fresh?: boolean };
 type Click = {
   targets: string[];
   experiences: Experience[];

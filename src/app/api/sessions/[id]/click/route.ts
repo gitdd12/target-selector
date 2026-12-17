@@ -108,7 +108,6 @@ export async function POST(req: Request, { params }: Ctx) {
           const out = await findJobs(s);
           c.cores = out.cores;
           c.jobs = out.jobs;
-          c.candidates = out.candidates;
           c.finishedAt = new Date().toISOString();
           logEvent(s, "click_jobs", out.jobs.map((j) => `${j.name}(${j.fit})`).join(", "));
         } catch (err) {
@@ -133,7 +132,6 @@ export async function POST(req: Request, { params }: Ctx) {
         const out = await refindJobs(s);
         c.jobs = out.jobs;
         c.rejected = out.rejected;
-        c.candidates = out.candidates;
         c.refindNote = out.note;
         c.refinds = (c.refinds ?? 0) + 1;
         logEvent(s, "click_refind", `안 끌림: ${before.join(", ")} → 새로: ${out.jobs.filter((j) => j.fresh).map((j) => j.name).join(", ")} / ${out.note}`);
