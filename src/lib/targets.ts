@@ -35,7 +35,7 @@ export const TARGET_LIST: Target[] = [
 ];
 
 // 대상 평가 안내문에 붙이는 문장. 돈이 걸려서 끌리는 것을 걸러 낸다.
-export const TARGET_INSTRUCTION = "돈이나 직업은 생각하지 말고, 딱 봤을 때 끌리는 정도를 골라 주세요."; // 2026-12-16
+export const TARGET_INSTRUCTION = "대상마다 얼마나 관심이 가거나 끌리는지 골라 주세요."; // 2026-12-17
 
 export const SCALE_LABELS: Record<number, string> = {
   1: "매우 안 끌린다",
