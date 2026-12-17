@@ -1,8 +1,8 @@
 "use client";
 
-// 클릭형 인터뷰 화면 (2026-12-16). 서버 상태(click)에서 지금 단계를 계산한다.
-// 대상 고르기 → 경험 → 보기(6개씩, 두 개까지, 다른 보기, 직접 입력, 잘 모르겠어요) → 고른 것마다 보탬·반복 → 경험 하나 더 / 결과
-import { useCallback, useEffect, useMemo, useState } from "react";
+// 클릭형 인터뷰 화면 (2026-12-17 채팅형). 서버 상태(click)에서 지금 단계를 계산하고, 지난 대화는 말풍선으로 다시 그린다.
+// 대상 고르기 → 경험(입력칸) → 보기(입력칸 위 시트, 두 개까지, 다른 보기 → 잘 모르겠어요, 입력칸에 직접 입력) → 고른 것마다 보탬·반복 → 경험 하나 더 / 결과
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styles from "./ClickInterview.module.css";
 
 type Option = { core: string; text: string };
@@ -18,9 +18,16 @@ type Click = {
   jobsError?: string;
   feedback?: "yes" | "no";
 };
-type Meta = { activities: string[]; limits: { experiences: number; picks: number } };
+type Meta = { limits: { experiences: number; picks: number } };
+type Msg = { who: "ai" | "me"; text: string; quote?: string };
 
 const PAGE = 6;
+const Q_FIRST = "최근에 몰입했던 일, 기억에 남거나 재미있었던 일 아무거나 말해 주세요. 알바나 취미, 단순히 드라마 같은 걸 본 것도 괜찮아요.";
+const Q_MORE = "또 다른 일 하나 더 말해 주세요.";
+const Q_OPTIONS = "그때 뭘 하는 게 좋았어요?";
+const Q_VOL = "이건 누가 시켜서였어요?";
+const Q_REP = "다른 데서도 이런 적 있어요? 있으면 어디서였는지 짧게 적어 주세요.";
+const A_VOL = { self: "시키지 않았는데 스스로 더 했어요", required: "해야 해서 했어요" } as const;
 
 // 보기 순서를 페이지 안에서만 섞는다(첫 번째만 누르는 버릇을 줄임). 같은 경험이면 늘 같은 순서.
 function shuffled<T>(arr: T[], seed: number): T[] {
@@ -34,11 +41,38 @@ function shuffled<T>(arr: T[], seed: number): T[] {
   return a;
 }
 
+// 지난 경험들을 말풍선으로 (보기를 고른 뒤 보탬·반복까지 끝난 것)
+function historyOf(exps: Experience[]): Msg[] {
+  const out: Msg[] = [];
+  exps.forEach((e, i) => {
+    out.push({ who: "ai", text: i === 0 ? Q_FIRST : Q_MORE }, { who: "me", text: e.text });
+    if (e.skipped) {
+      out.push({ who: "ai", text: Q_OPTIONS }, { who: "me", text: "잘 모르겠어요" });
+      return;
+    }
+    if (!e.picks.length) return;
+    out.push({ who: "ai", text: Q_OPTIONS }, { who: "me", text: e.picks.map((p) => p.text).join("\n") });
+    out.push(...confirmMsgs(e.picks));
+  });
+  return out;
+}
+
+function confirmMsgs(picks: Pick[]): Msg[] {
+  const out: Msg[] = [];
+  for (const p of picks) {
+    if (!p.voluntary) break;
+    out.push({ who: "ai", text: Q_VOL, quote: p.text }, { who: "me", text: A_VOL[p.voluntary] });
+    if (!p.repeat) break;
+    out.push({ who: "ai", text: Q_REP }, { who: "me", text: p.repeat.length ? p.repeat.join(", ") : "없어요" });
+  }
+  return out;
+}
+
 export default function ClickInterview({ id }: { id: string }) {
   const [click, setClick] = useState<Click | null>(null);
   const [meta, setMeta] = useState<Meta | null>(null);
   const [busy, setBusy] = useState("");
-  // 보기를 못 만들 만큼 행동이 안 보이는 경험이면 한 번 다시 묻는다(원래 답 + 질문). 그래도 없으면 다른 일을 부탁한다.
+  // 보기를 못 만들 만큼 행동이 안 보이는 경험이면 한 번 다시 묻는다. 그래도 없으면 다른 일을 부탁한다.
   const [follow, setFollow] = useState<{ original: string; question: string } | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -80,78 +114,71 @@ export default function ClickInterview({ id }: { id: string }) {
       .catch(() => setError("불러오지 못했어요."));
   }, [id]);
 
-  if (!click || !meta) return <Shell>{error ? <p className={styles.error}>{error}</p> : <p className={styles.muted}>불러오는 중…</p>}</Shell>;
+  if (!click || !meta)
+    return (
+      <main className={styles.page}>
+        <div className={styles.inner}>{error ? <p className={styles.error}>{error}</p> : <p className={styles.muted}>불러오는 중…</p>}</div>
+      </main>
+    );
+
+  const retry = click.jobsError ? () => call({ action: "jobs", retry: true }, "직업을 찾는 중… (30초~1분)") : undefined;
+
+  if (click.jobs)
+    return (
+      <main className={styles.page}>
+        <div className={styles.inner}>
+          <Results click={click} onFeedback={(v) => call({ action: "feedback", value: v })} />
+        </div>
+      </main>
+    );
+  if (busy.startsWith("직업"))
+    return (
+      <main className={styles.page}>
+        <div className={styles.inner}>
+          <Loading text={busy} />
+        </div>
+      </main>
+    );
+  if (click.targets.length === 0) return <GoTargets id={id} />;
 
   const exps = click.experiences;
   const last = exps[exps.length - 1];
   const pending = last && !last.skipped && last.picks.length === 0 ? exps.length - 1 : -1;
   const done = exps.filter((e) => !e.skipped && e.picks.length > 0).length;
-
-  let body: React.ReactNode;
-  if (click.jobs) body = <Results click={click} onFeedback={(v) => call({ action: "feedback", value: v })} />;
-  else if (busy.startsWith("직업")) body = <Loading text={busy} />;
-  else if (click.targets.length === 0) body = <GoTargets id={id} />;
-  else if (pending >= 0)
-    body = (
-      <Options
-        key={pending}
-        index={pending}
-        exp={exps[pending]}
-        meta={meta}
-        onCustom={(text) => call({ action: "custom", index: pending, text }, "확인하는 중…")}
-        onSubmit={(picks) => call({ action: "picks", index: pending, picks })}
-        onSkip={() => call({ action: "skip", index: pending })}
-      />
-    );
-  else if (busy) body = <Loading text={busy} />;
-  else
-    body = (
-      <ExperienceInput
-        meta={meta}
-        count={exps.length}
-        done={done}
-        targets={click.targets}
-        cores={(click.cores ?? []).map((k) => k.core)}
-        follow={follow}
-        notice={notice}
-        onSubmit={async (text) => {
-          const followedUp = !!follow;
-          const experience = follow ? `${follow.original} / (다시 물음: ${follow.question}) ${text}` : text;
-          setNotice("");
-          const d = await call({ action: "options", experience, followedUp }, "보기를 만드는 중…");
-          if (!d) return;
-          if (d.followup) setFollow({ original: text, question: d.followup });
-          else {
-            setFollow(null);
-            if (d.noOptions) setNotice("이 일로는 보기를 만들기 어려웠어요. 다른 일을 하나 말해 주세요.");
-          }
-        }}
-        onFinish={() => call({ action: "jobs" }, "직업을 찾는 중… (30초~1분)")}
-      />
-    );
+  const cores = (click.cores ?? []).map((k) => k.core);
 
   return (
-    <Shell>
-      {body}
-      {error && (
-        <div className={styles.errorBox}>
-          <p>{error}</p>
-          {click.jobsError && (
-            <button className={styles.secondary} onClick={() => call({ action: "jobs", retry: true }, "직업을 찾는 중… (30초~1분)")}>
-              다시 시도
-            </button>
-          )}
-        </div>
-      )}
-    </Shell>
-  );
-}
-
-function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <main className={styles.page}>
-      <div className={styles.inner}>{children}</div>
-    </main>
+    <Chat
+      key={pending >= 0 ? `o${pending}` : `e${exps.length}`}
+      exps={exps}
+      pending={pending}
+      done={done}
+      targets={click.targets}
+      cores={cores}
+      meta={meta}
+      busy={busy}
+      error={error}
+      follow={follow}
+      notice={notice}
+      onRetry={retry}
+      onExperience={async (text) => {
+        const followedUp = !!follow;
+        const experience = follow ? `${follow.original} / (다시 물음: ${follow.question}) ${text}` : text;
+        setNotice("");
+        const d = await call({ action: "options", experience, followedUp }, "보기를 만드는 중…");
+        if (!d) return false;
+        if (d.followup) setFollow({ original: text, question: d.followup });
+        else {
+          setFollow(null);
+          if (d.noOptions) setNotice("이 일로는 보기를 만들기 어려웠어요. 다른 일을 하나 말해 주세요.");
+        }
+        return true;
+      }}
+      onCustom={(text) => call({ action: "custom", index: pending, text }, "확인하는 중…")}
+      onPicks={(picks) => call({ action: "picks", index: pending, picks })}
+      onSkip={() => call({ action: "skip", index: pending })}
+      onFinish={() => call({ action: "jobs" }, "직업을 찾는 중… (30초~1분)")}
+    />
   );
 }
 
@@ -162,10 +189,12 @@ function GoTargets({ id }: { id: string }) {
     window.location.replace(href);
   }, [href]);
   return (
-    <div className={styles.loading}>
-      <p>끌리는 대상 고르기로 이동하는 중…</p>
-      <a href={href}>바로 가기</a>
-    </div>
+    <main className={styles.page}>
+      <div className={styles.loading}>
+        <p>끌리는 대상 고르기로 이동하는 중…</p>
+        <a href={href}>바로 가기</a>
+      </div>
+    </main>
   );
 }
 
@@ -178,271 +207,304 @@ function Loading({ text }: { text: string }) {
   );
 }
 
-// ── 2. 경험 ──
-function ExperienceInput({
-  meta,
-  count,
+// ── 채팅: 말풍선 + 아래 시트(보기·답) + 입력칸 ──
+function Chat({
+  exps,
+  pending,
   done,
   targets,
   cores,
+  meta,
+  busy,
+  error,
   follow,
   notice,
-  onSubmit,
+  onRetry,
+  onExperience,
+  onCustom,
+  onPicks,
+  onSkip,
   onFinish,
 }: {
-  meta: Meta;
-  count: number;
+  exps: Experience[];
+  pending: number;
   done: number;
   targets: string[];
   cores: string[];
+  meta: Meta;
+  busy: string;
+  error: string;
   follow: { original: string; question: string } | null;
   notice: string;
-  onSubmit: (t: string) => void;
+  onRetry?: () => void;
+  onExperience: (t: string) => Promise<boolean>;
+  onCustom: (text: string) => Promise<{ custom?: { text: string; core: string | null } } | null>;
+  onPicks: (picks: Pick[]) => void;
+  onSkip: () => void;
   onFinish: () => void;
 }) {
-  const [text, setText] = useState("");
-  const canMore = count < meta.limits.experiences;
-  const first = done === 0;
-  return (
-    <section>
-      <div className={styles.context}>
-        <div>
-          <span className={styles.ctxLabel}>고른 대상</span>
-          <span>{targets.join(", ")}</span>
-        </div>
-        {cores.length > 0 && (
-          <div>
-            <span className={styles.ctxLabel}>코어 후보</span>
-            <span>{cores.join(", ")}</span>
-          </div>
-        )}
-      </div>
-      <p className={styles.step}>{`경험 ${done + 1}`}</p>
-      {follow ? (
-        <>
-          <blockquote className={styles.quote}>{follow.original}</blockquote>
-          <h1 className={styles.title}>{follow.question}</h1>
-        </>
-      ) : (
-        <>
-          <h1 className={styles.title}>{first ? "최근에 몰입했던 일, 기억에 남거나 재미있었던 일 아무거나 말해 주세요" : "또 다른 일 하나 더 말해 주세요"}</h1>
-          <p className={styles.sub}>알바나 취미, 단순히 드라마 같은 걸 본 것도 괜찮아요.</p>
-        </>
-      )}
-      {notice && <p className={styles.notice}>{notice}</p>}
-      {canMore && (
-        <>
-          <textarea
-            className={styles.input}
-            rows={3}
-            maxLength={300}
-            placeholder="예: 요즘 롤 하는데 판 끝나면 리플레이를 다시 봐요"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
-          <p className={styles.hint}>짧게 적어도 돼요.</p>
-        </>
-      )}
-      <div className={styles.bar}>
-        {canMore && (
-          <button
-            className={styles.primary}
-            disabled={!text.trim()}
-            onClick={() => {
-              onSubmit(text.trim());
-              setText("");
-            }}
-          >
-            다음
-          </button>
-        )}
-        {done > 0 && (
-          <button className={canMore ? styles.secondary : styles.primary} onClick={onFinish}>
-            {done === 1 ? "이걸로 결과 보기 (경험 2개를 권해요)" : "결과 보기"}
-          </button>
-        )}
-      </div>
-    </section>
-  );
-}
+  const exp = pending >= 0 ? exps[pending] : null;
+  const max = meta.limits.picks;
+  const canMore = exps.length < meta.limits.experiences;
 
-// ── 3. 보기 → 보탬·반복 ──
-function Options({
-  index,
-  exp,
-  meta,
-  onCustom,
-  onSubmit,
-  onSkip,
-}: {
-  index: number;
-  exp: Experience;
-  meta: Meta;
-  onCustom: (text: string) => Promise<{ custom?: { text: string; core: string | null } } | null>;
-  onSubmit: (picks: Pick[]) => void;
-  onSkip: () => void;
-}) {
+  const [text, setText] = useState("");
+  const [sent, setSent] = useState(""); // 서버 응답을 기다리는 동안 보여 줄 내 말
   const [page, setPage] = useState(0);
   const [sel, setSel] = useState<Pick[]>([]);
-  const [customText, setCustomText] = useState("");
-  const [customMsg, setCustomMsg] = useState("");
   const [stage, setStage] = useState<"choose" | "confirm">("choose");
   const [qi, setQi] = useState(0); // 확인 중인 보기 번호
   const [sub, setSub] = useState<"vol" | "rep">("vol");
-  const [rep, setRep] = useState("");
+  const [aiNote, setAiNote] = useState("");
+  const logRef = useRef<HTMLDivElement>(null);
 
-  const pages = Math.ceil(exp.options.length / PAGE);
-  const shown = useMemo(() => shuffled(exp.options.slice(page * PAGE, page * PAGE + PAGE), index * 7 + page + 1), [exp.options, page, index]);
-  const max = meta.limits.picks;
+  // 보기가 6개를 넘으면 두 쪽으로 고르게 나눈다(8개 → 4·4).
+  const per = exp && exp.options.length > PAGE ? Math.ceil(exp.options.length / 2) : PAGE;
+  const pages = exp ? Math.max(1, Math.ceil(exp.options.length / per)) : 1;
+  const shown = useMemo(
+    () => (exp ? shuffled(exp.options.slice(page * per, page * per + per), pending * 7 + page + 1) : []),
+    [exp, page, per, pending],
+  );
   const isSel = (o: Option) => sel.some((p) => p.core === o.core && !p.custom);
   const toggle = (o: Option) =>
     setSel((s) => (isSel(o) ? s.filter((p) => !(p.core === o.core && !p.custom)) : s.length >= max ? s : [...s, { core: o.core, text: o.text }]));
 
-  async function addCustom() {
-    const t = customText.trim();
-    if (!t) return;
-    setCustomMsg("");
-    const d = await onCustom(t);
-    const core = d?.custom?.core;
-    if (!core) {
-      setCustomMsg("어떤 행동인지 잘 모르겠어요. '무엇을 할 때' 좋았는지 조금 더 적어 주시거나, 위 보기에서 골라 주세요.");
+  // 말풍선 목록
+  const msgs: Msg[] = historyOf(pending >= 0 ? exps.slice(0, pending) : exps);
+  if (exp) {
+    msgs.push({ who: "ai", text: pending === 0 ? Q_FIRST : Q_MORE }, { who: "me", text: exp.text }, { who: "ai", text: Q_OPTIONS });
+    if (stage === "confirm") {
+      msgs.push({ who: "me", text: sel.map((p) => p.text).join("\n") });
+      msgs.push(...confirmMsgs(sel));
+      const p = sel[qi];
+      if (p && sub === "vol" && !p.voluntary) msgs.push({ who: "ai", text: Q_VOL, quote: p.text });
+      if (p && sub === "rep" && !p.repeat) msgs.push({ who: "ai", text: Q_REP });
+    }
+  } else if (canMore) {
+    if (follow) msgs.push({ who: "ai", text: Q_MORE }, { who: "me", text: follow.original }, { who: "ai", text: follow.question });
+    else {
+      if (notice) msgs.push({ who: "ai", text: notice });
+      else msgs.push({ who: "ai", text: done === 0 && exps.length === 0 ? Q_FIRST : Q_MORE });
+    }
+  } else msgs.push({ who: "ai", text: "이야기 고마워요. 이제 결과를 볼게요." });
+  if (sent) msgs.push({ who: "me", text: sent });
+  if (aiNote) msgs.push({ who: "ai", text: aiNote });
+
+  useEffect(() => {
+    logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: "smooth" });
+  }, [msgs.length, busy, stage, qi, sub]);
+
+  // 보내기: 경험 단계면 경험, 보기 단계면 직접 입력(분류) + 고른 보기, 반복 단계면 장소
+  async function send() {
+    const t = text.trim();
+    setAiNote("");
+    if (!exp) {
+      if (!t) return;
+      setSent(t);
+      setText("");
+      const ok = await onExperience(t);
+      setSent("");
+      if (!ok) setText(t);
       return;
     }
-    if (sel.some((p) => p.core === core)) {
-      setCustomMsg("이미 고른 보기와 같은 쪽이에요.");
-      setCustomText("");
+    if (stage === "confirm") {
+      if (sub === "rep" && t) answerRep([t]);
       return;
     }
-    setSel((s) => [...s.filter((p) => !p.custom), { core, text: t, custom: true }].slice(-(max + 1)));
-    setCustomText("");
+    let picks = sel;
+    if (t) {
+      if (sel.length >= max) {
+        setAiNote(`보기는 ${max}개까지 고를 수 있어요. 직접 적은 걸 넣으려면 고른 보기 하나를 빼 주세요.`);
+        return;
+      }
+      setSent(t);
+      const d = await onCustom(t);
+      setSent("");
+      const core = d?.custom?.core;
+      if (!core) {
+        setAiNote("어떤 걸 할 때 좋았는지 조금만 더 적어 주시거나, 위 보기에서 골라 주세요.");
+        return;
+      }
+      setText("");
+      if (!sel.some((p) => p.core === core)) picks = [...sel, { core, text: t, custom: true }];
+      setSel(picks);
+    }
+    if (!picks.length) return;
+    setQi(0);
+    setSub("vol");
+    setStage("confirm");
   }
 
-  if (stage === "confirm") {
-    const p = sel[qi];
-    const next = (updated: Pick) => {
-      const all = sel.map((x, i) => (i === qi ? updated : x));
-      setSel(all);
-      if (qi + 1 < all.length) {
-        setQi(qi + 1);
-        setSub("vol");
-        setRep("");
-      } else onSubmit(all);
-    };
-    return (
-      <section>
-        <p className={styles.step}>
-          확인 {qi + 1}/{sel.length}
-        </p>
-        <blockquote className={styles.quote}>{p.text}</blockquote>
-        {sub === "vol" ? (
-          <>
-            <h2 className={styles.title2}>이건 누가 시켜서였어요?</h2>
-            <div className={styles.stack}>
-              <button
-                className={styles.option}
-                onClick={() => {
-                  setSel(sel.map((x, i) => (i === qi ? { ...x, voluntary: "self" } : x)));
-                  setSub("rep");
-                }}
-              >
-                시키지 않았는데 스스로 더 했어요
-              </button>
-              <button
-                className={styles.option}
-                onClick={() => {
-                  setSel(sel.map((x, i) => (i === qi ? { ...x, voluntary: "required" } : x)));
-                  setSub("rep");
-                }}
-              >
-                해야 해서 했어요
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
-            <h2 className={styles.title2}>다른 데서도 이런 적 있어요?</h2>
-            <p className={styles.sub}>있으면 어디서였는지 짧게 적어 주세요.</p>
-            <input
-              className={styles.inputLine}
-              style={{ width: "100%", boxSizing: "border-box" }}
-              placeholder="예: 게임 할 때, 과제 검토할 때"
-              maxLength={120}
-              value={rep}
-              onChange={(e) => setRep(e.target.value)}
-            />
-            <div className={styles.bar}>
-              <button className={styles.primary} disabled={!rep.trim()} onClick={() => next({ ...sel[qi], repeat: [rep.trim()] })}>
-                다음
-              </button>
-              <button className={styles.secondary} onClick={() => next({ ...sel[qi], repeat: [] })}>
-                없어요
-              </button>
-            </div>
-          </>
-        )}
-      </section>
-    );
+  function answerVol(v: "self" | "required") {
+    setSel((s) => s.map((x, i) => (i === qi ? { ...x, voluntary: v } : x)));
+    setSub("rep");
   }
+
+  function answerRep(places: string[]) {
+    const all = sel.map((x, i) => (i === qi ? { ...x, repeat: places } : x));
+    setSel(all);
+    setText("");
+    if (qi + 1 < all.length) {
+      setQi(qi + 1);
+      setSub("vol");
+    } else onPicks(all);
+  }
+
+  const choosing = exp && stage === "choose";
+  const volQ = exp && stage === "confirm" && sub === "vol";
+  const repQ = exp && stage === "confirm" && sub === "rep";
+  const inputOn = !busy && (!exp ? canMore : choosing || repQ);
+  const placeholder = choosing ? "보기에 없으면 직접 입력해도 돼요" : repQ ? "예: 게임 할 때, 과제 검토할 때" : "예: 요즘 롤 하는데 판 끝나면 리플레이를 다시 봐요";
+  const count = choosing ? sel.length : 0;
+  const canSend = !busy && (text.trim().length > 0 || count > 0);
 
   return (
-    <section>
-      <p className={styles.step}>경험: {exp.text}</p>
-      <h1 className={styles.title}>그때 뭘 하는 게 좋았어요?</h1>
-      <p className={styles.sub}>가장 가까운 걸 골라 주세요. 두 개까지 골라도 돼요.</p>
-      <div className={styles.stack}>
-        {shown.map((o) => (
-          <button key={o.core} className={`${styles.option} ${isSel(o) ? styles.optionOn : ""}`} onClick={() => toggle(o)}>
-            {o.text}
-          </button>
-        ))}
-        {pages > 1 && (
-          <button className={styles.optionGhost} onClick={() => setPage((p) => (p + 1) % pages)}>
-            {page + 1 < pages ? "여기엔 없어요 → 다른 보기" : "← 처음 보기로"}
-          </button>
-        )}
-        <div className={styles.customRow}>
-          <input
-            className={styles.inputLine}
-            placeholder="직접 입력: 무엇을 할 때 좋았는지"
-            value={customText}
-            maxLength={200}
-            onChange={(e) => setCustomText(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && addCustom()}
-          />
-          <button className={styles.small} disabled={!customText.trim()} onClick={addCustom}>
-            추가
-          </button>
+    <main className={styles.chat}>
+      <header className={styles.top}>
+        <div className={styles.topTitle}>{`경험 ${Math.min(done + 1, meta.limits.experiences)}`}</div>
+        <div className={styles.topCtx}>
+          고른 대상 · {targets.join(", ")}
+          {cores.length > 0 && <> / 코어 후보 · {cores.join(", ")}</>}
         </div>
-        {customMsg && <p className={styles.hint}>{customMsg}</p>}
-        {sel.filter((p) => p.custom).map((p) => (
-          <div key={p.text} className={styles.customPicked}>
-            직접 입력: {p.text}
-            <button onClick={() => setSel((s) => s.filter((x) => x !== p))}>✕</button>
+      </header>
+
+      <div className={styles.log} ref={logRef}>
+        <div className={styles.logInner}>
+          {msgs.map((m, i) =>
+            m.who === "ai" ? (
+              <div key={i} className={styles.ai}>
+                {m.quote && <div className={styles.aiQuote}>{m.quote}</div>}
+                {m.text}
+              </div>
+            ) : (
+              <div key={i} className={styles.me}>
+                {m.text}
+              </div>
+            ),
+          )}
+          {busy && (
+            <div className={`${styles.ai} ${styles.typing}`}>
+              <span className={styles.dots}>
+                <i />
+                <i />
+                <i />
+              </span>
+              {busy}
+            </div>
+          )}
+          {error && (
+            <div className={styles.errorBox}>
+              <p>{error}</p>
+              {onRetry && (
+                <button className={styles.secondary} onClick={onRetry}>
+                  다시 시도
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className={styles.dock}>
+        {choosing && !busy && (
+          <div className={styles.sheet}>
+            <div className={styles.grip} />
+            <div className={styles.sheetLab}>
+              이 중에 가까운 걸 골라 주세요 <span>최대 두 개까지</span>
+            </div>
+            {shown.map((o) => (
+              <button key={o.core} className={`${styles.opt} ${isSel(o) ? styles.optOn : ""}`} onClick={() => toggle(o)}>
+                {o.text}
+              </button>
+            ))}
+            {sel
+              .filter((p) => p.custom)
+              .map((p) => (
+                <div key={p.text} className={`${styles.opt} ${styles.optOn} ${styles.optCustom}`}>
+                  <span>직접 입력 · {p.text}</span>
+                  <button aria-label="빼기" onClick={() => setSel((s) => s.filter((x) => x !== p))}>
+                    ✕
+                  </button>
+                </div>
+              ))}
+            {page === 0 && pages > 1 ? (
+              <button className={styles.sheetBtn} onClick={() => setPage(1)}>
+                다른 보기
+              </button>
+            ) : (
+              <>
+                {pages > 1 && (
+                  <button className={styles.sheetBtn} onClick={() => setPage((p) => (p + 1) % pages)}>
+                    {page + 1 < pages ? "다른 보기" : "처음 보기로"}
+                  </button>
+                )}
+                <button className={styles.sheetBtn} onClick={onSkip}>
+                  잘 모르겠어요
+                </button>
+              </>
+            )}
           </div>
-        ))}
+        )}
+
+        {volQ && !busy && (
+          <div className={styles.sheet}>
+            <div className={styles.grip} />
+            <button className={styles.opt} onClick={() => answerVol("self")}>
+              {A_VOL.self}
+            </button>
+            <button className={styles.opt} onClick={() => answerVol("required")}>
+              {A_VOL.required}
+            </button>
+          </div>
+        )}
+
+        {repQ && !busy && (
+          <div className={styles.chipRow}>
+            <button className={styles.chip} onClick={() => answerRep([])}>
+              없어요
+            </button>
+          </div>
+        )}
+
+        {exp && stage === "confirm" && sel.every((p) => p.voluntary && p.repeat) && !busy && (
+          <div className={styles.chipRow}>
+            <button className={styles.chipDark} onClick={() => onPicks(sel)}>
+              다시 보내기
+            </button>
+          </div>
+        )}
+
+        {!exp && done > 0 && !busy && (
+          <div className={styles.chipRow}>
+            <button className={canMore ? styles.chip : styles.chipDark} onClick={onFinish}>
+              {done === 1 ? "이걸로 결과 보기 (경험 2개를 권해요)" : "결과 보기"}
+            </button>
+          </div>
+        )}
+
+        {(inputOn || (busy && !volQ)) && (
+          <div className={styles.bar}>
+            <input
+              className={styles.field}
+              placeholder={placeholder}
+              value={text}
+              maxLength={exp ? (repQ ? 120 : 200) : 300}
+              disabled={!inputOn}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.nativeEvent.isComposing) send();
+              }}
+            />
+            <button className={styles.send} disabled={!canSend} onClick={send}>
+              보내기{count > 0 && !text.trim() && <span className={styles.badge}>{count}</span>}
+            </button>
+          </div>
+        )}
       </div>
-      <div className={styles.bar}>
-        <button
-          className={styles.primary}
-          disabled={sel.length === 0}
-          onClick={() => {
-            setQi(0);
-            setSub("vol");
-            setRep("");
-            setStage("confirm");
-          }}
-        >
-          다음 ({sel.length}개 고름)
-        </button>
-        <button className={styles.link} onClick={onSkip}>
-          잘 모르겠어요 (다른 경험으로)
-        </button>
-      </div>
-    </section>
+    </main>
   );
 }
 
-// ── 4. 결과 ──
+// ── 결과 ──
 function Results({ click, onFeedback }: { click: Click; onFeedback: (v: "yes" | "no") => void }) {
   const cores = click.cores ?? [];
   const confirmed = cores.filter((c) => c.confirmed);
@@ -494,7 +556,7 @@ function Results({ click, onFeedback }: { click: Click; onFeedback: (v: "yes" | 
 
       <div className={styles.feedback}>
         <p>이 결과가 나 같나요?</p>
-        <div className={styles.bar}>
+        <div className={styles.btns}>
           <button className={click.feedback === "yes" ? styles.primary : styles.secondary} onClick={() => onFeedback("yes")}>
             나 같아요
           </button>
