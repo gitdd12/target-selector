@@ -586,7 +586,6 @@ function Results({
               </div>
               <p className={styles.jobReason}>{j.reason}</p>
               {j.shape && <p className={styles.jobShape}>{j.shape}</p>}
-              <p className={styles.jobEss}>{j.essence}</p>
               <div className={styles.react}>
                 <button
                   className={j.reaction === "like" ? styles.reactOn : styles.reactBtn}
@@ -613,7 +612,7 @@ function Results({
             <Loading text={busy} />
           ) : (
             <button className={styles.primary} disabled={dislikes === 0 || (click.refinds ?? 0) >= 5} onClick={onRefind}>
-              {dislikes ? `안 끌린 ${dislikes}자리 다시 찾기` : "안 끌리는 직업을 표시하면 다시 찾을 수 있어요"}
+              {dislikes ? `안 끌린 ${dislikes}개 직업 다시 찾기` : "안 끌리는 직업을 표시하면 다시 찾을 수 있어요"}
             </button>
           )}
           {error && <p className={styles.error}>{error}</p>}
