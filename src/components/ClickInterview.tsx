@@ -9,13 +9,15 @@ type Option = { core: string; text: string };
 type Pick = { core: string; text: string; custom?: boolean; voluntary?: "self" | "required"; repeat?: string[] };
 type Experience = { text: string; objects: string[]; options: Option[]; picks: Pick[]; skipped?: boolean };
 type Core = { core: string; signals: string[]; confirmed: boolean; phrases: string[] };
-type Job = { soc: string; name: string; core: string; fit: string; reason: string; essence: string };
+type Job = { soc: string; name: string; core: string; fit: string; reason: string; essence: string; shape?: string; reaction?: "like" | "dislike"; fresh?: boolean };
 type Click = {
   targets: string[];
   experiences: Experience[];
   cores?: Core[];
   jobs?: Job[];
   jobsError?: string;
+  refindNote?: string;
+  refinds?: number;
   feedback?: "yes" | "no";
 };
 type Meta = { limits: { experiences: number; picks: number } };
@@ -127,7 +129,22 @@ export default function ClickInterview({ id }: { id: string }) {
     return (
       <main className={styles.page}>
         <div className={styles.inner}>
-          <Results click={click} onFeedback={(v) => call({ action: "feedback", value: v })} />
+          <Results
+            click={click}
+            busy={busy}
+            error={error}
+            onFeedback={(v) => call({ action: "feedback", value: v })}
+            onReact={(soc, value) => {
+              // 바로 바뀌어 보이게 하고, 저장은 뒤에서
+              setClick((k) => (k ? { ...k, jobs: k.jobs?.map((j) => (j.soc === soc ? { ...j, reaction: value ?? undefined } : j)) } : k));
+              fetch(`/api/sessions/${id}/click`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "react", soc, value }),
+              }).catch(() => {});
+            }}
+            onRefind={() => call({ action: "refind" }, "안 끌린 자리에 새 직업을 찾는 중… (30초쯤)")}
+          />
         </div>
       </main>
     );
@@ -505,12 +522,27 @@ function Chat({
 }
 
 // ── 결과 ──
-function Results({ click, onFeedback }: { click: Click; onFeedback: (v: "yes" | "no") => void }) {
+function Results({
+  click,
+  busy,
+  error,
+  onFeedback,
+  onReact,
+  onRefind,
+}: {
+  click: Click;
+  busy: string;
+  error: string;
+  onFeedback: (v: "yes" | "no") => void;
+  onReact: (soc: string, value: "like" | "dislike" | null) => void;
+  onRefind: () => void;
+}) {
   const cores = click.cores ?? [];
   const confirmed = cores.filter((c) => c.confirmed);
   const shownCores = (confirmed.length ? confirmed : cores).slice(0, 2);
   const provisional = confirmed.length === 0;
   const jobs = click.jobs ?? [];
+  const dislikes = jobs.filter((j) => j.reaction === "dislike").length;
   return (
     <section>
       <p className={styles.step}>결과</p>
@@ -537,21 +569,55 @@ function Results({ click, onFeedback }: { click: Click; onFeedback: (v: "yes" | 
       </div>
 
       <h2 className={styles.title2}>이 행동이 쓰이는 일</h2>
+      {jobs.length > 0 && <p className={styles.sub}>끌리는지 안 끌리는지 표시해 주세요. 안 끌리는 자리는 다시 찾을 수 있어요.</p>}
+      {click.refindNote && <p className={styles.refindNote}>{click.refindNote}</p>}
       {jobs.length === 0 ? (
         <p className={styles.muted}>맞는 직업을 찾지 못했어요. 경험을 하나 더 이야기하면 달라질 수 있어요.</p>
       ) : (
         <ol className={styles.jobs}>
           {jobs.map((j) => (
-            <li key={j.soc} className={styles.job}>
+            <li key={j.soc} className={`${styles.job} ${j.reaction === "dislike" ? styles.jobOff : ""}`}>
               <div className={styles.jobHead}>
-                <span className={styles.jobName}>{j.name}</span>
+                <span className={styles.jobName}>
+                  {j.name}
+                  {j.fresh && <span className={styles.fresh}>새로</span>}
+                </span>
                 <span className={j.fit === "잘 맞음" ? styles.fitHi : j.fit === "어느 정도" ? styles.fitMid : styles.fitLo}>{j.fit}</span>
               </div>
               <p className={styles.jobReason}>{j.reason}</p>
+              {j.shape && <p className={styles.jobShape}>{j.shape}</p>}
               <p className={styles.jobEss}>{j.essence}</p>
+              <div className={styles.react}>
+                <button
+                  className={j.reaction === "like" ? styles.reactOn : styles.reactBtn}
+                  disabled={!!busy}
+                  onClick={() => onReact(j.soc, j.reaction === "like" ? null : "like")}
+                >
+                  끌려요
+                </button>
+                <button
+                  className={j.reaction === "dislike" ? styles.reactOn : styles.reactBtn}
+                  disabled={!!busy}
+                  onClick={() => onReact(j.soc, j.reaction === "dislike" ? null : "dislike")}
+                >
+                  안 끌려요
+                </button>
+              </div>
             </li>
           ))}
         </ol>
+      )}
+      {jobs.length > 0 && (
+        <div className={styles.refindBar}>
+          {busy ? (
+            <Loading text={busy} />
+          ) : (
+            <button className={styles.primary} disabled={dislikes === 0 || (click.refinds ?? 0) >= 5} onClick={onRefind}>
+              {dislikes ? `안 끌린 ${dislikes}자리 다시 찾기` : "안 끌리는 직업을 표시하면 다시 찾을 수 있어요"}
+            </button>
+          )}
+          {error && <p className={styles.error}>{error}</p>}
+        </div>
       )}
 
       <div className={styles.feedback}>

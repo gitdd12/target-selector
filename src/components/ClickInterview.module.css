@@ -487,3 +487,77 @@
   text-align: center;
   font-weight: 800;
 }
+
+/* ── 결과: 끌려요 / 안 끌려요 / 다시 찾기 ── */
+.jobOff {
+  opacity: 0.55;
+}
+.jobShape {
+  margin: 0 0 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f4f3ee;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #33322e;
+  word-break: keep-all;
+}
+.fresh {
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #1f1f1d;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: 2px;
+}
+.react {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.reactBtn,
+.reactOn {
+  flex: 1;
+  padding: 9px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+.reactBtn {
+  border: 1.5px solid #e2e2dc;
+  background: #fff;
+  color: #55534c;
+}
+.reactOn {
+  border: 1.5px solid #1f1f1d;
+  background: #1f1f1d;
+  color: #fff;
+}
+.refindBar {
+  position: sticky;
+  bottom: 0;
+  margin-top: 14px;
+  padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+  background: #fafaf8;
+}
+.refindBar .loading {
+  padding: 12px 0;
+}
+.primary:disabled {
+  background: #cfcfc8;
+  cursor: default;
+}
+.refindNote {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fdf3dc;
+  color: #6b4b0c;
+  font-size: 14px;
+  line-height: 1.5;
+  word-break: keep-all;
+}

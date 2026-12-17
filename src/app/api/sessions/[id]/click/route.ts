@@ -1,5 +1,5 @@
 import { json, rateLimited, withSession } from "@/lib/api";
-import { ACTIVITIES, CORES, LIMITS, TARGETS, classifyCustom, findJobs, generateOptions, judgeCores, newClick } from "@/lib/click";
+import { ACTIVITIES, CORES, LIMITS, TARGETS, classifyCustom, findJobs, refindJobs, generateOptions, judgeCores, newClick } from "@/lib/click";
 import { logEvent } from "@/lib/pipeline";
 import type { ClickInterview, ClickPick, Session } from "@/lib/types";
 
@@ -26,7 +26,7 @@ export async function POST(req: Request, { params }: Ctx) {
   const { id } = await params;
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const action = String(body.action ?? "");
-  if (["options", "custom", "jobs"].includes(action) && rateLimited(`click:${id}`, 30, 10 * 60 * 1000)) {
+  if (["options", "custom", "jobs", "refind"].includes(action) && rateLimited(`click:${id}`, 30, 10 * 60 * 1000)) {
     return json({ error: "busy", message: "잠시 뒤에 다시 시도해주세요." }, 429);
   }
   return withSession(id, async (s) => {
@@ -108,6 +108,7 @@ export async function POST(req: Request, { params }: Ctx) {
           const out = await findJobs(s);
           c.cores = out.cores;
           c.jobs = out.jobs;
+          c.candidates = out.candidates;
           c.finishedAt = new Date().toISOString();
           logEvent(s, "click_jobs", out.jobs.map((j) => `${j.name}(${j.fit})`).join(", "));
         } catch (err) {
@@ -115,6 +116,27 @@ export async function POST(req: Request, { params }: Ctx) {
           logEvent(s, "click_jobs_error", err instanceof Error ? err.message.slice(0, 200) : "unknown");
           throw err;
         }
+        return json(view(c));
+      }
+      case "react": {
+        // 결과 화면의 끌려요 / 안 끌려요(다시 누르면 취소)
+        const j = c.jobs?.find((x) => x.soc === String(body.soc));
+        if (!j) return json({ error: "bad_request" }, 400);
+        if (body.value === "like" || body.value === "dislike") j.reaction = body.value;
+        else delete j.reaction;
+        return json(view(c));
+      }
+      case "refind": {
+        if (!c.jobs?.some((j) => j.reaction === "dislike")) return json({ error: "bad_request", message: "안 끌리는 직업을 하나 이상 표시해 주세요." }, 400);
+        if ((c.refinds ?? 0) >= 5) return json({ error: "bad_request", message: "다시 찾기는 다섯 번까지예요." }, 400);
+        const before = c.jobs.filter((j) => j.reaction === "dislike").map((j) => j.name);
+        const out = await refindJobs(s);
+        c.jobs = out.jobs;
+        c.rejected = out.rejected;
+        c.candidates = out.candidates;
+        c.refindNote = out.note;
+        c.refinds = (c.refinds ?? 0) + 1;
+        logEvent(s, "click_refind", `안 끌림: ${before.join(", ")} → 새로: ${out.jobs.filter((j) => j.fresh).map((j) => j.name).join(", ")} / ${out.note}`);
         return json(view(c));
       }
       case "feedback": {

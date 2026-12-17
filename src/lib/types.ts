@@ -477,6 +477,9 @@ export interface ClickJob {
   fit: "잘 맞음" | "어느 정도" | "약함";
   reason: string;
   essence: string;
+  shape?: string; // 일의 모양 한 줄(결과가 나오는 속도, 혼자/사람, 틀 등 가장 두드러진 점)
+  reaction?: "like" | "dislike"; // 결과 화면에서 끌려요 / 안 끌려요
+  fresh?: boolean; // 다시 찾기로 새로 들어온 직업
 }
 export interface ClickInterview {
   startedAt: string;
@@ -486,6 +489,10 @@ export interface ClickInterview {
   cores?: ClickCore[];
   jobs?: ClickJob[];
   jobsError?: string;
+  candidates?: string[]; // 1차로 추린 후보 SOC(다시 찾기에서 재사용)
+  rejected?: ClickJob[]; // 안 끌린다고 해서 빠진 직업(기록)
+  refindNote?: string; // 다시 찾기에서 반영한 점 한 줄
+  refinds?: number;
   finishedAt?: string;
   feedback?: "yes" | "no";
   feedbackNote?: string;
