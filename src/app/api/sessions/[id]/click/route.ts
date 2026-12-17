@@ -1,4 +1,4 @@
-import { json, rateLimited, withSession } from "@/lib/api";
+import { clientIp, json, rateLimited, withSession } from "@/lib/api";
 import { ACTIVITIES, CORES, LIMITS, TARGETS, classifyCustom, findJobs, refindJobs, generateOptions, judgeCores, newClick } from "@/lib/click";
 import { logEvent } from "@/lib/pipeline";
 import type { ClickInterview, ClickPick, Session } from "@/lib/types";
@@ -9,7 +9,14 @@ export const maxDuration = 300;
 type Ctx = { params: Promise<{ id: string }> };
 
 const view = (c: ClickInterview) => ({ click: c, meta: { targets: TARGETS, activities: ACTIVITIES, limits: LIMITS } });
-const clip = (v: unknown, n = LIMITS.textMax) => String(v ?? "").trim().slice(0, n);
+// 참가자 글: 제어 문자를 지우고 공백을 하나로 모은 뒤 길이를 자른다
+const clip = (v: unknown, n = LIMITS.textMax) =>
+  String(v ?? "")
+    .replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028\u2029\ufeff]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, n);
+const LLM_ACTIONS = ["options", "custom", "jobs", "refind"];
 const coreNames = new Set<string>(CORES.map((c) => c.name));
 
 function ensure(s: Session): ClickInterview {
@@ -24,9 +31,20 @@ export async function GET(_req: Request, { params }: Ctx) {
 
 export async function POST(req: Request, { params }: Ctx) {
   const { id } = await params;
-  const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  // 화면에서 보내는 요청은 몇 KB를 넘지 않는다. 그보다 크면 읽지 않는다.
+  if (Number(req.headers.get("content-length") ?? 0) > 20_000) return json({ error: "too_large", message: "글이 너무 길어요." }, 413);
+  const raw = await req.text().catch(() => "");
+  if (raw.length > 20_000) return json({ error: "too_large", message: "글이 너무 길어요." }, 413);
+  let body: Record<string, unknown> = {};
+  try {
+    body = JSON.parse(raw || "{}") as Record<string, unknown>;
+  } catch {}
   const action = String(body.action ?? "");
-  if (["options", "custom", "jobs", "refind"].includes(action) && rateLimited(`click:${id}`, 30, 10 * 60 * 1000)) {
+  // AI를 부르는 요청은 세션마다, 그리고 접속한 곳(IP)마다 횟수를 제한한다(세션을 바꿔 가며 부르는 것 방지)
+  if (
+    LLM_ACTIONS.includes(action) &&
+    (rateLimited(`click:${id}`, 30, 10 * 60 * 1000) || rateLimited(`clickip:${clientIp(req)}`, 80, 60 * 60 * 1000))
+  ) {
     return json({ error: "busy", message: "잠시 뒤에 다시 시도해주세요." }, 429);
   }
   return withSession(id, async (s) => {

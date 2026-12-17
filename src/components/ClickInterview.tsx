@@ -372,6 +372,7 @@ function Chat({
   const inputOn = !busy && (!exp ? canMore : choosing || repQ);
   const placeholder = choosing ? "보기에 없으면 직접 입력해도 돼요" : repQ ? "예: 게임 할 때, 과제 검토할 때" : "예: 요즘 롤 하는데 판 끝나면 리플레이를 다시 봐요";
   const count = choosing ? sel.length : 0;
+  const maxLen = exp ? (repQ ? 120 : 200) : 300; // 서버에서도 같은 길이로 자른다
   const canSend = !busy && (text.trim().length > 0 || count > 0);
 
   return (
@@ -498,13 +499,18 @@ function Chat({
           </div>
         )}
 
+        {(inputOn || (busy && !volQ)) && text.length >= maxLen * 0.8 && (
+          <p className={styles.count}>
+            {text.length}/{maxLen}자{text.length >= maxLen && " · 더 길게는 못 적어요"}
+          </p>
+        )}
         {(inputOn || (busy && !volQ)) && (
           <div className={styles.bar}>
             <input
               className={styles.field}
               placeholder={placeholder}
               value={text}
-              maxLength={exp ? (repQ ? 120 : 200) : 300}
+              maxLength={maxLen}
               disabled={!inputOn}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => {

@@ -4,25 +4,34 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import styles from "./LandingV2.module.css";
 
-const STORAGE_KEY = "coreFinder.session";
+export type Flow = "click" | "trait";
+// 흐름마다 이 브라우저에 저장해 두는 진행 중 세션 번호
+const STORAGE = { trait: "coreFinder.session", click: "click_sid" } as const;
 
 // 이 브라우저에 저장된 진행 중 인터뷰가 있는지(서버 화면에서는 항상 없음으로 본다)
-function readResumeId(): string | null {
+const readers = {
+  trait: () => read(STORAGE.trait),
+  click: () => read(STORAGE.click),
+};
+function read(key: string): string | null {
   try {
-    return localStorage.getItem(STORAGE_KEY);
+    return localStorage.getItem(key);
   } catch {
     return null;
   }
 }
 const noSubscribe = () => () => {};
 
-// /v2의 "시작하기" 버튼. 원래 랜딩(Landing.tsx)과 같은 로직(실제 세션 시작, 이어서 하기, 개인정보 안내)을 쓴다.
-export default function LandingV2Cta({ needsCode, full }: { needsCode: boolean; full: boolean }) {
+// 첫 화면의 "시작하기" 버튼(세션 시작, 이어서 하기, 참여 코드, 인원 마감).
+// flow="click"이면 클릭형 인터뷰(대상 검사 quiz.html?mode=click → /c/[id]), "trait"이면 예전 흐름(/s/[id]).
+export default function LandingV2Cta({ needsCode, full, flow = "trait" }: { needsCode: boolean; full: boolean; flow?: Flow }) {
   const router = useRouter();
+  const STORAGE_KEY = STORAGE[flow];
+  const resumePath = (id: string) => (flow === "click" ? `/c/${id}` : `/s/${id}`);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const resumeId = useSyncExternalStore(noSubscribe, readResumeId, () => null);
+  const resumeId = useSyncExternalStore(noSubscribe, readers[flow], () => null);
   // 저장된 번호가 있어도, 서버에서 확인해 "아직 이어서 할 게 있는 인터뷰"일 때만 버튼을 보여준다
   const [resumable, setResumable] = useState(false);
   useEffect(() => {
@@ -33,18 +42,18 @@ export default function LandingV2Cta({ needsCode, full }: { needsCode: boolean; 
         localStorage.removeItem(STORAGE_KEY);
       } catch {}
     };
-    fetch("/api/sessions/" + resumeId)
+    fetch(flow === "click" ? `/api/sessions/${resumeId}/click` : "/api/sessions/" + resumeId)
       .then(async (res) => {
         if (!res.ok) return forget();
         const s = await res.json();
-        if (s.emailSubmitted) return forget();
+        if (flow === "trait" && s.emailSubmitted) return forget();
         if (!cancelled) setResumable(true);
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [resumeId]);
+  }, [resumeId, flow, STORAGE_KEY]);
 
   async function start() {
     setBusy(true);
@@ -60,7 +69,11 @@ export default function LandingV2Cta({ needsCode, full }: { needsCode: boolean; 
       try {
         localStorage.setItem(STORAGE_KEY, data.id);
       } catch {}
-      router.push(`/s/${data.id}`);
+      if (flow === "click") {
+        // 대상 검사는 정적 페이지(public/quiz.html)라 라우터 대신 주소로 이동한다
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.href = `/quiz.html?sid=${encodeURIComponent(data.id)}&mode=click`;
+      } else router.push(`/s/${data.id}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "시작하지 못했어요.");
       setBusy(false);
@@ -80,7 +93,7 @@ export default function LandingV2Cta({ needsCode, full }: { needsCode: boolean; 
         <div className={styles.ctaExtra}>
           {error && <p className={styles.ctaError}>{error}</p>}
           {resumeId && resumable && (
-            <button className={styles.ctaResume} onClick={() => router.push(`/s/${resumeId}`)}>
+            <button className={styles.ctaResume} onClick={() => router.push(resumePath(resumeId))}>
               하던 인터뷰 이어서 하기
             </button>
           )}

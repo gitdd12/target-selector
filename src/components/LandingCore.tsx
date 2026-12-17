@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import LandingV2Cta from "./LandingV2Cta";
+import LandingV2Cta, { type Flow } from "./LandingV2Cta";
 import styles from "./LandingCore.module.css";
 
 // 기본 첫 화면(/). 한 화면에 한 가지 말씩 세 화면:
@@ -51,7 +51,8 @@ const Down = ({ light }: { light?: boolean }) => (
   </svg>
 );
 
-const STEPS: { name: string; sub: string; time: string; optional?: boolean; icon: ReactNode }[] = [
+type Step = { name: string; sub: string; time: string; optional?: boolean; icon: ReactNode };
+const STEPS: Step[] = [
   {
     name: "성향 검사",
     sub: "나의 성향을 알아봐요",
@@ -89,7 +90,14 @@ const STEPS: { name: string; sub: string; time: string; optional?: boolean; icon
   },
 ];
 
-export default function LandingCore({ needsCode, full }: { needsCode: boolean; full: boolean }) {
+// 클릭형 인터뷰(2026-12-17 MVP): 끌리는 대상 → 경험 인터뷰(보기 클릭) → 직업
+const CLICK_STEPS: Step[] = [
+  { ...STEPS[1], sub: "어떤 대상에 끌리는지 골라요" },
+  { ...STEPS[2], name: "경험 인터뷰", sub: "경험을 말하고 보기에서 골라요", time: "4분", optional: false },
+];
+
+export default function LandingCore({ needsCode, full, flow = "trait" }: { needsCode: boolean; full: boolean; flow?: Flow }) {
+  const steps = flow === "click" ? CLICK_STEPS : STEPS;
   return (
     <div className={styles.root}>
       <div className={styles.scroller}>
@@ -155,10 +163,18 @@ export default function LandingCore({ needsCode, full }: { needsCode: boolean; f
           <div className={styles.reveal} style={delay(1)}>
             <hr className={styles.sep} />
             <p className={styles.st}>
-              <b>8분</b>이면 첫 결과가 나옵니다
+              {flow === "click" ? (
+                <>
+                  <b>7분</b>이면 결과가 나옵니다
+                </>
+              ) : (
+                <>
+                  <b>8분</b>이면 첫 결과가 나옵니다
+                </>
+              )}
             </p>
             <ol className={styles.path}>
-              {STEPS.map((s) => (
+              {steps.map((s) => (
                 <li key={s.name} className={`${styles.step} ${s.optional ? styles.opt : ""}`}>
                   <span className={styles.ic}>{s.icon}</span>
                   <span>
@@ -174,7 +190,7 @@ export default function LandingCore({ needsCode, full }: { needsCode: boolean; f
       </div>
 
       <div className={styles.bar}>
-        <LandingV2Cta needsCode={needsCode} full={full} />
+        <LandingV2Cta needsCode={needsCode} full={full} flow={flow} />
         <p className={styles.meta}>
           무료 · 가입 없이 바로
           <br />
