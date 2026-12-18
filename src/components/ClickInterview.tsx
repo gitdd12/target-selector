@@ -25,7 +25,6 @@ type Msg = { who: "ai" | "me"; text: string; quote?: string };
 
 const PAGE = 6;
 const Q_FIRST = "최근에 몰입했던 일, 기억에 남거나 재미있었던 일 아무거나 말해 주세요. 알바나 취미, 단순히 드라마 같은 걸 본 것도 괜찮아요.";
-const Q_MORE = "또 다른 일 하나 더 말해 주세요.";
 const Q_OPTIONS = "그때 뭘 하는 게 좋았어요?";
 const Q_VOL = "이건 누가 시켜서였어요?";
 const Q_REP = "다른 데서도 이런 적 있어요? 있으면 어디서였는지 짧게 적어 주세요.";
@@ -41,22 +40,6 @@ function shuffled<T>(arr: T[], seed: number): T[] {
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
-}
-
-// 지난 경험들을 말풍선으로 (보기를 고른 뒤 보탬·반복까지 끝난 것)
-function historyOf(exps: Experience[]): Msg[] {
-  const out: Msg[] = [];
-  exps.forEach((e, i) => {
-    out.push({ who: "ai", text: i === 0 ? Q_FIRST : Q_MORE }, { who: "me", text: e.text });
-    if (e.skipped) {
-      out.push({ who: "ai", text: Q_OPTIONS }, { who: "me", text: "잘 모르겠어요" });
-      return;
-    }
-    if (!e.picks.length) return;
-    out.push({ who: "ai", text: Q_OPTIONS }, { who: "me", text: e.picks.map((p) => p.text).join("\n") });
-    out.push(...confirmMsgs(e.picks));
-  });
-  return out;
 }
 
 function confirmMsgs(picks: Pick[]): Msg[] {
@@ -285,10 +268,10 @@ function Chat({
   const toggle = (o: Option) =>
     setSel((s) => (isSel(o) ? s.filter((p) => !(p.core === o.core && !p.custom)) : s.length >= max ? s : [...s, { core: o.core, text: o.text }]));
 
-  // 말풍선 목록
-  const msgs: Msg[] = historyOf(pending >= 0 ? exps.slice(0, pending) : exps);
+  // 말풍선 목록: 경험마다 새 대화로 시작한다(지난 경험 대화는 지우고, 첫 멘트도 같게). 몇 번째인지는 위 "경험 N"으로.
+  const msgs: Msg[] = [];
   if (exp) {
-    msgs.push({ who: "ai", text: pending === 0 ? Q_FIRST : Q_MORE }, { who: "me", text: exp.text }, { who: "ai", text: Q_OPTIONS });
+    msgs.push({ who: "ai", text: Q_FIRST }, { who: "me", text: exp.text }, { who: "ai", text: Q_OPTIONS });
     if (stage === "confirm") {
       msgs.push({ who: "me", text: sel.map((p) => p.text).join("\n") });
       msgs.push(...confirmMsgs(sel));
@@ -297,11 +280,9 @@ function Chat({
       if (p && sub === "rep" && !p.repeat) msgs.push({ who: "ai", text: Q_REP });
     }
   } else if (canMore) {
-    if (follow) msgs.push({ who: "ai", text: Q_MORE }, { who: "me", text: follow.original }, { who: "ai", text: follow.question });
-    else {
-      if (notice) msgs.push({ who: "ai", text: notice });
-      else msgs.push({ who: "ai", text: done === 0 && exps.length === 0 ? Q_FIRST : Q_MORE });
-    }
+    msgs.push({ who: "ai", text: Q_FIRST });
+    if (follow) msgs.push({ who: "me", text: follow.original }, { who: "ai", text: follow.question });
+    else if (notice) msgs.push({ who: "ai", text: notice });
   } else msgs.push({ who: "ai", text: "이야기 고마워요. 이제 결과를 볼게요." });
   if (sent) msgs.push({ who: "me", text: sent });
   if (aiNote) msgs.push({ who: "ai", text: aiNote });
@@ -370,7 +351,7 @@ function Chat({
   const volQ = exp && stage === "confirm" && sub === "vol";
   const repQ = exp && stage === "confirm" && sub === "rep";
   const inputOn = !busy && (!exp ? canMore : choosing || repQ);
-  const placeholder = choosing ? "보기에 없으면 직접 입력해도 돼요" : repQ ? "예: 게임 할 때, 과제 검토할 때" : "예: 요즘 롤 하는데 판 끝나면 리플레이를 다시 봐요";
+  const placeholder = choosing ? "보기에 없으면 직접 입력해도 돼요" : repQ ? "예: 게임 할 때, 과제 검토할 때" : "과제, 알바, 취미, 드라마";
   const count = choosing ? sel.length : 0;
   const maxLen = exp ? (repQ ? 120 : 200) : 600; // 서버에서도 같은 길이로 자른다
   const canSend = !busy && (text.trim().length > 0 || count > 0);
