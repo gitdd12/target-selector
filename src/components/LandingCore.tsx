@@ -142,7 +142,9 @@ export default function LandingCore({ needsCode, full, flow = "trait" }: { needs
 
         <Screen className={styles.s3}>
           <p className={`${styles.claim} ${styles.reveal}`} style={delay(0)}>
-            우리는 좋아하고 잘하는 일,
+            일상의 사소한 경험이나 취미에서
+            <br />
+            좋아하고 잘하는 일,
             <br />그 이전에 있는 것을 찾습니다
           </p>
           <div
