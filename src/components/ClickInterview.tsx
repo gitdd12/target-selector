@@ -24,8 +24,8 @@ type Meta = { limits: { experiences: number; picks: number } };
 type Msg = { who: "ai" | "me"; text: string; quote?: string };
 
 const PAGE = 6;
-// 저장 값(AI가 내는 값)은 그대로 두고 화면 이름만 바꾼다. "어느 정도"가 안 맞아 보여서 "꽤 맞음"으로(2026-12-18).
-const FIT_LABEL: Record<string, string> = { "잘 맞음": "잘 맞음", "어느 정도": "꽤 맞음", 약함: "조금 맞음" };
+// 저장 값(AI가 내는 값)은 그대로 두고 화면 이름만 바꾼다(2026-12-18). "약함"(하)은 추천하지 않고, 예전 결과에 있어도 보여 주지 않는다.
+const FIT_LABEL: Record<string, string> = { "잘 맞음": "일치도 상", "어느 정도": "일치도 중" };
 const Q_FIRST = "최근에 몰입했던 일, 기억에 남거나 재미있었던 일 아무거나 말해 주세요. 알바나 취미, 단순히 드라마 같은 걸 본 것도 괜찮아요.";
 const Q_OPTIONS = "그때 뭘 하는 게 좋았어요?";
 const Q_VOL = "이건 누가 시켜서였어요?";
@@ -530,7 +530,7 @@ function Results({
   const confirmed = cores.filter((c) => c.confirmed);
   const shownCores = (confirmed.length ? confirmed : cores).slice(0, 3);
   const provisional = confirmed.length === 0;
-  const jobs = click.jobs ?? [];
+  const jobs = (click.jobs ?? []).filter((j) => j.fit !== "약함");
   const dislikes = jobs.filter((j) => j.reaction === "dislike").length;
   return (
     <section>
@@ -572,7 +572,7 @@ function Results({
                   {j.name}
                   {j.fresh && <span className={styles.fresh}>새로</span>}
                 </span>
-                <span className={j.fit === "잘 맞음" ? styles.fitHi : j.fit === "어느 정도" ? styles.fitMid : styles.fitLo}>{FIT_LABEL[j.fit] ?? j.fit}</span>
+                <span className={j.fit === "잘 맞음" ? styles.fitHi : styles.fitMid}>{FIT_LABEL[j.fit] ?? j.fit}</span>
               </div>
               <p className={styles.jobCore}>쓰이는 코어 : {j.core}</p>
               <p className={styles.jobReason}>{j.reason}</p>

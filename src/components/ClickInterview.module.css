@@ -176,8 +176,7 @@
   font-weight: 700;
 }
 .fitHi,
-.fitMid,
-.fitLo {
+.fitMid {
   flex-shrink: 0;
   font-size: 12px;
   font-weight: 700;
@@ -191,10 +190,6 @@
 .fitMid {
   background: #eef5e6;
   color: #4d7a22;
-}
-.fitLo {
-  background: #efefea;
-  color: #77776f;
 }
 .jobReason {
   margin: 0 0 6px;
