@@ -572,7 +572,7 @@ function Results({
                 </span>
                 <span className={j.fit === "잘 맞음" ? styles.fitHi : j.fit === "어느 정도" ? styles.fitMid : styles.fitLo}>{j.fit}</span>
               </div>
-              <p className={styles.jobCore}>쓰이는 코어 · {j.core}</p>
+              <p className={styles.jobCore}>쓰이는 코어 : {j.core}</p>
               <p className={styles.jobReason}>{j.reason}</p>
               {j.shape && <p className={styles.jobShape}>{j.shape}</p>}
               <div className={styles.react}>
