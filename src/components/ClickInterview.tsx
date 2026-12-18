@@ -526,7 +526,7 @@ function Results({
 }) {
   const cores = click.cores ?? [];
   const confirmed = cores.filter((c) => c.confirmed);
-  const shownCores = (confirmed.length ? confirmed : cores).slice(0, 2);
+  const shownCores = (confirmed.length ? confirmed : cores).slice(0, 3);
   const provisional = confirmed.length === 0;
   const jobs = click.jobs ?? [];
   const dislikes = jobs.filter((j) => j.reaction === "dislike").length;
@@ -545,9 +545,10 @@ function Results({
               ))}
             </ul>
             <div className={styles.signals}>
+              <span className={styles.sigLabel}>근거</span>
               {["만족", "보탬", "반복"].map((sg) => (
                 <span key={sg} className={c.signals.includes(sg) ? styles.sigOn : styles.sigOff}>
-                  {sg === "보탬" ? "스스로 더 함" : sg === "반복" ? "다른 데서도" : "좋았음"}
+                  {sg === "보탬" ? "스스로 더 함" : sg === "반복" ? "다른 데서도" : "만족"}
                 </span>
               ))}
             </div>
@@ -571,6 +572,7 @@ function Results({
                 </span>
                 <span className={j.fit === "잘 맞음" ? styles.fitHi : j.fit === "어느 정도" ? styles.fitMid : styles.fitLo}>{j.fit}</span>
               </div>
+              <p className={styles.jobCore}>쓰이는 코어 · {j.core}</p>
               <p className={styles.jobReason}>{j.reason}</p>
               {j.shape && <p className={styles.jobShape}>{j.shape}</p>}
               <div className={styles.react}>
