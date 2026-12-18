@@ -13,6 +13,7 @@ const view = (c: ClickInterview) => ({ click: c, meta: { targets: TARGETS, activ
 const clip = (v: unknown, n = LIMITS.textMax) =>
   String(v ?? "")
     .replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028\u2029\ufeff]/g, " ")
+    .replace(/[<>]/g, " ") // 지시문에서 참가자 글을 <참가자_글> 태그로 감싸므로, 글 안에서 태그를 흉내 내지 못하게 한다
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, n);
@@ -70,7 +71,8 @@ export async function POST(req: Request, { params }: Ctx) {
         return json(view(c));
       }
       case "options": {
-        const text = clip(body.experience);
+        // 다시 물은 뒤에는 처음 답 + 질문 + 새 답이 함께 오므로 그만큼 더 받는다
+        const text = clip(body.experience, body.followedUp === true ? LIMITS.textMax * 2 + 200 : LIMITS.textMax);
         if (text.length < 1) return json({ error: "bad_request", message: "경험을 적어 주세요." }, 400);
         if (c.experiences.length >= LIMITS.experiences) return json({ error: "bad_request", message: "경험은 최대 3개까지예요." }, 400);
         if (c.jobs) return json({ error: "bad_request", message: "이미 결과가 나왔어요." }, 400);
