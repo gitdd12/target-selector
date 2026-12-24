@@ -551,7 +551,7 @@ function Results({
   const dislikes = jobs.filter((j) => j.reaction === "dislike").length;
   return (
     <section>
-      <p className={styles.step}>결과</p>
+      <p className={styles.resultLead}>{provisional ? "결과" : "좋아하고 잘하는 일, 그 이전에 있는 것"}</p>
       <h1 className={styles.title}>{provisional ? "아직은 잠정 결과예요" : "당신의 코어"}</h1>
       {provisional && <p className={styles.sub}>스스로 더 했거나 다른 데서도 했다는 신호가 아직 없어서, 가장 많이 고른 것을 보여 드려요.</p>}
       <div className={styles.cores}>
