@@ -17,7 +17,7 @@ service='''<meta name="robots" content="noindex">
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
 <script>
 // mode=click: 클릭형 인터뷰(/c)에서 왔다. 1부(성향 문항)는 건너뛰고 2부(끌리는 대상)만 한 뒤 /c/[sid]로 돌아간다(2026-12-16).
-const SERVICE=(()=>{const p=new URLSearchParams(location.search);const sid=p.get("sid")||"";const mode=p.get("mode")||"";return{sid,mode,test:p.has("test"),async submit(payload){
+const SERVICE=(()=>{const p=new URLSearchParams(location.search);const sid=p.get("sid")||"";const mode=p.get("mode")||"";return{sid,mode,notice:p.has("notice"),test:p.has("test"),async submit(payload){
   if(!sid)throw new Error("세션 정보가 없어요. 처음 화면에서 다시 시작해 주세요.");
   const url=mode==="click"?"/api/sessions/"+encodeURIComponent(sid)+"/click":"/api/sessions/"+encodeURIComponent(sid)+"/quiz";
   const body=mode==="click"?{action:"quizTargets",objects:payload.objects,eliminated:payload.eliminated,kept:payload.kept}:payload;

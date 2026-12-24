@@ -22,7 +22,7 @@ export default function TestStart() {
         try {
           localStorage.setItem("click_sid", data.id);
         } catch {}
-        window.location.replace(`/quiz.html?sid=${encodeURIComponent(data.id)}&mode=click`);
+        window.location.replace(`/quiz.html?sid=${encodeURIComponent(data.id)}&mode=click&notice=1`);
       })
       .catch((e) => setError(e instanceof Error ? e.message : "시작하지 못했어요."));
   }, []);
@@ -35,7 +35,7 @@ export default function TestStart() {
             <Link href="/c">첫 화면에서 시작하기</Link>
           </>
         ) : (
-          <p>테스트를 시작하는 중…</p>
+          <p>시작하는 중…</p>
         )}
       </div>
     </main>
