@@ -53,6 +53,7 @@ export default async function ReviewHome({ searchParams }: { searchParams: Promi
   // 클릭형 인터뷰 요약
   const clicks = all.flatMap((s) => (s.click ? [s.click] : []));
   const finished = clicks.filter((c) => c.jobs);
+  const scores = finished.flatMap((c) => (c.feedbackScore ? [c.feedbackScore] : []));
   const coreCount = new Map<string, number>();
   for (const c of finished) for (const k of c.cores ?? []) if (k.confirmed) coreCount.set(k.core, (coreCount.get(k.core) ?? 0) + 1);
   const topCores = [...coreCount].sort((a, b) => b[1] - a[1]);
@@ -66,8 +67,8 @@ export default async function ReviewHome({ searchParams }: { searchParams: Promi
         <div className="card" style={{ marginTop: 18, fontSize: 14, lineHeight: 1.8 }}>
           시작 {clicks.length}명 → 대상 고름 {clicks.filter((c) => c.targets.length).length}명 → 경험 말함 {clicks.filter((c) => c.experiences.length).length}명 → 결과 봄{" "}
           {finished.length}명
-          <br />나 같아요 {finished.filter((c) => c.feedback === "yes").length} · 아니에요 {finished.filter((c) => c.feedback === "no").length} · 답 안 함{" "}
-          {finished.filter((c) => !c.feedback).length}
+          <br />
+          나 같은 정도: {scores.length ? `평균 ${(scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1)}점 / 7점 (${scores.length}명 답함)` : "아직 답한 사람 없음"}
           {topCores.length > 0 && (
             <>
               <br />

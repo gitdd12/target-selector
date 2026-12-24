@@ -36,9 +36,9 @@ export default function ClickReview({ s }: { s: Session }) {
       </div>
 
       <div style={box}>
-        <div className="eyebrow">이 결과가 나 같나요?</div>
+        <div className="eyebrow">이 결과가 얼마나 나 같나요?</div>
         <div style={line}>
-          <b>{c.feedback === "yes" ? "나 같아요" : c.feedback === "no" ? "아니에요" : "답 안 함"}</b>
+          <b>{c.feedbackScore ? `7점 중 ${c.feedbackScore}점` : c.feedback === "yes" ? "나 같아요" : c.feedback === "no" ? "아니에요" : "답 안 함"}</b>
           {c.feedbackNote && ` · ${c.feedbackNote}`}
         </div>
       </div>

@@ -158,9 +158,10 @@ export async function POST(req: Request, { params }: Ctx) {
         return json(view(c));
       }
       case "feedback": {
-        if (body.value === "yes" || body.value === "no") c.feedback = body.value;
+        const score = Number(body.value);
+        if (Number.isInteger(score) && score >= 1 && score <= 7) c.feedbackScore = score;
         if (body.note) c.feedbackNote = clip(body.note, 500);
-        logEvent(s, "click_feedback", `${c.feedback ?? ""} ${c.feedbackNote ?? ""}`.trim());
+        logEvent(s, "click_feedback", `${c.feedbackScore ?? ""} ${c.feedbackNote ?? ""}`.trim());
         return json(view(c));
       }
       default:

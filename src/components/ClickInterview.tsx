@@ -18,12 +18,14 @@ type Click = {
   jobsError?: string;
   refindNote?: string;
   refinds?: number;
-  feedback?: "yes" | "no";
+  feedbackScore?: number;
 };
 type Meta = { limits: { experiences: number; picks: number } };
 type Msg = { who: "ai" | "me"; text: string; quote?: string };
 
 const PAGE = 6;
+// 대상 검사(quiz.html)와 같은 원 7개 크기
+const SCALE = [40, 33, 26, 18, 26, 33, 40];
 // 저장 값(AI가 내는 값)은 그대로 두고 화면 이름만 바꾼다(2026-12-18). "약함"(하)은 추천하지 않고, 예전 결과에 있어도 보여 주지 않는다.
 const FIT_LABEL: Record<string, string> = { "잘 맞음": "일치도 상", "어느 정도": "일치도 중" };
 const Q_FIRST = "최근에 몰입했던 일, 기억에 남거나 재미있었던 일 아무거나 말해 주세요. 알바나 취미, 단순히 드라마 같은 걸 본 것도 괜찮아요.";
@@ -118,7 +120,22 @@ export default function ClickInterview({ id }: { id: string }) {
             click={click}
             busy={busy}
             error={error}
-            onFeedback={(v) => call({ action: "feedback", value: v })}
+            onFeedback={(score) => {
+              setClick((k) => (k ? { ...k, feedbackScore: score } : k));
+              setError("");
+              fetch(`/api/sessions/${id}/click`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "feedback", value: score }),
+              })
+                .then((r) => {
+                  if (!r.ok) throw new Error();
+                })
+                .catch(() => {
+                  setClick((k) => (k ? { ...k, feedbackScore: undefined } : k));
+                  setError("답을 저장하지 못했어요. 다시 눌러 주세요.");
+                });
+            }}
             onReact={(soc, value) => {
               // 바로 바뀌어 보이게 하고, 저장은 뒤에서
               setClick((k) => (k ? { ...k, jobs: k.jobs?.map((j) => (j.soc === soc ? { ...j, reaction: value ?? undefined } : j)) } : k));
@@ -522,7 +539,7 @@ function Results({
   click: Click;
   busy: string;
   error: string;
-  onFeedback: (v: "yes" | "no") => void;
+  onFeedback: (score: number) => void;
   onReact: (soc: string, value: "like" | "dislike" | null) => void;
   onRefind: () => void;
 }) {
@@ -611,16 +628,25 @@ function Results({
       )}
 
       <div className={styles.feedback}>
-        <p>이 결과가 나 같나요?</p>
-        <div className={styles.btns}>
-          <button className={click.feedback === "yes" ? styles.primary : styles.secondary} onClick={() => onFeedback("yes")}>
-            나 같아요
-          </button>
-          <button className={click.feedback === "no" ? styles.primary : styles.secondary} onClick={() => onFeedback("no")}>
-            아니에요
-          </button>
+        <p>이 결과가 얼마나 나 같나요?</p>
+        <div className={styles.scale}>
+          {SCALE.map((size, i) => {
+            const n = i + 1;
+            const on = click.feedbackScore === n;
+            const tone = n === 4 ? styles.dotMid : "";
+            return (
+              <button key={n} type="button" className={styles.scaleBtn} aria-label={`7점 중 ${n}점`} aria-pressed={on} onClick={() => onFeedback(n)}>
+                <span className={`${styles.dot} ${tone} ${on ? styles.dotOn : ""}`} style={{ width: size }} />
+              </button>
+            );
+          })}
         </div>
-        {click.feedback && <p className={styles.hint}>고마워요. 결과를 고치는 데 쓸게요.</p>}
+        <div className={styles.scaleLab}>
+          <span>나 같지 않다</span>
+          <span>보통</span>
+          <span>나 같다</span>
+        </div>
+        {click.feedbackScore && <p className={styles.hint}>고마워요. 결과를 고치는 데 쓸게요.</p>}
       </div>
     </section>
   );

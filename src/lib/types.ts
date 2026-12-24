@@ -495,7 +495,8 @@ export interface ClickInterview {
   refindNote?: string; // 다시 찾기에서 반영한 점 한 줄
   refinds?: number;
   finishedAt?: string;
-  feedback?: "yes" | "no";
+  feedbackScore?: number; // "이 결과가 얼마나 나 같나요?" 1~7(대상 검사와 같은 원 7개)
+  feedback?: "yes" | "no"; // 2026-12-24 전 결과에만 있음
   feedbackNote?: string;
 }
 
