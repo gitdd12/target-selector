@@ -145,7 +145,7 @@ export default function ClickInterview({ id }: { id: string }) {
                 body: JSON.stringify({ action: "react", soc, value }),
               }).catch(() => {});
             }}
-            onRefind={() => call({ action: "refind" }, "안 끌린 자리에 새 직업을 찾는 중… (30초쯤)")}
+            onRefind={() => call({ action: "refind" }, "안 끌린 직업 대신 새 직업을 찾는 중… (30초쯤)")}
           />
         </div>
       </main>
@@ -552,7 +552,7 @@ function Results({
   return (
     <section>
       <p className={styles.step}>결과</p>
-      <h1 className={styles.title}>{provisional ? "아직은 잠정 결과예요" : "당신이 시키지 않아도 하는 것"}</h1>
+      <h1 className={styles.title}>{provisional ? "아직은 잠정 결과예요" : "당신의 코어"}</h1>
       {provisional && <p className={styles.sub}>스스로 더 했거나 다른 데서도 했다는 신호가 아직 없어서, 가장 많이 고른 것을 보여 드려요.</p>}
       <div className={styles.cores}>
         {shownCores.map((c) => (
@@ -575,8 +575,8 @@ function Results({
         ))}
       </div>
 
-      <h2 className={styles.title2}>이 행동이 쓰이는 일</h2>
-      {jobs.length > 0 && <p className={styles.sub}>끌리는지 안 끌리는지 표시해 주세요. 안 끌리는 자리는 다시 찾을 수 있어요.</p>}
+      <h2 className={styles.title2}>이 코어가 쓰이는 일</h2>
+      {jobs.length > 0 && <p className={styles.sub}>끌리는지 안 끌리는지 표시해 주세요. 안 끌리는 직업은 다시 찾을 수 있어요.</p>}
       {click.refindNote && <p className={styles.refindNote}>{click.refindNote}</p>}
       {jobs.length === 0 ? (
         <p className={styles.muted}>맞는 직업을 찾지 못했어요. 경험을 하나 더 이야기하면 달라질 수 있어요.</p>
