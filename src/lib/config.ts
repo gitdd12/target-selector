@@ -39,8 +39,8 @@ export const EFFORT: Record<keyof typeof MODELS, Effort> = {
   clickRank: "medium",
 };
 
-// 베타 참가자 수 상한(운영자가 결과지를 직접 검토하는 인력의 한계). 환경변수 MAX_SESSIONS로 바꾼다.
-export const MAX_SESSIONS = Number(process.env.MAX_SESSIONS ?? 30);
+// 베타 참가자 수 상한(AI 비용 보호용. 2026-12-24에 30 → 300). 환경변수 MAX_SESSIONS로 바꾼다.
+export const MAX_SESSIONS = Number(process.env.MAX_SESSIONS ?? 300);
 
 export const AGE_BANDS = ["10대", "20대 초반", "20대 후반", "30대", "40대 이상"] as const;
 

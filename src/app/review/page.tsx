@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { clickStatus, kst } from "@/components/ClickReview";
+import ReviewReset from "@/components/ReviewReset";
+import { MAX_SESSIONS } from "@/lib/config";
 import { estimateCost } from "@/lib/reviewText";
 import { isReviewer, reviewEnabled } from "@/lib/reviewAuth";
 import { getStore } from "@/lib/store";
@@ -45,6 +47,7 @@ export default async function ReviewHome({ searchParams }: { searchParams: Promi
     );
   }
 
+  const openedAt = new Date().toISOString(); // 이 뒤에 시작한 사람은 전체 삭제에서 뺀다
   const store = getStore();
   const all = (await store.list()).reverse(); // 최근 것이 위로
   const rows = await Promise.all(all.map(async (s) => ({ s, contact: await store.getContact(s.id) })));
@@ -61,7 +64,7 @@ export default async function ReviewHome({ searchParams }: { searchParams: Promi
   return (
     <div className="app">
       <div className="eyebrow">검토 화면</div>
-      <div className="q-title">참가자 {rows.length}명</div>
+      <div className="q-title">참가자 {rows.length}명 / 최대 {MAX_SESSIONS}명</div>
       <div className="q-sub">누적 AI 사용 비용 추정 ${total.toFixed(2)} (콘솔 실제 청구와 다를 수 있어요)</div>
       {clicks.length > 0 && (
         <div className="card" style={{ marginTop: 18, fontSize: 14, lineHeight: 1.8 }}>
@@ -102,6 +105,7 @@ export default async function ReviewHome({ searchParams }: { searchParams: Promi
           </Link>
         ))}
       </div>
+      <ReviewReset count={rows.length} before={openedAt} />
     </div>
   );
 }
