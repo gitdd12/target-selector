@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ClickReview from "@/components/ClickReview";
 import CopyButton from "@/components/CopyButton";
 import { isReviewer } from "@/lib/reviewAuth";
 import PublishPanel from "@/components/PublishPanel";
@@ -40,6 +41,7 @@ export default async function ReviewDetail({ params }: { params: Promise<{ id: s
   }
   const s = isValidId(id) ? await getStore().get(id) : null;
   if (!s) return <div className="app q-title">참가자를 찾을 수 없어요</div>;
+  if (s.click && !s.report) return <ClickReview s={s} />;
   const contact = await getStore().getContact(id);
   const r = s.report;
   const h = await headers();
