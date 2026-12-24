@@ -576,7 +576,7 @@ function Results({
       </div>
 
       <h2 className={styles.title2}>이 코어가 쓰이는 일</h2>
-      {jobs.length > 0 && <p className={styles.sub}>안 끌리는 직업은 다시 찾을 수 있어요.</p>}
+      {jobs.length > 0 && <p className={styles.sub}>안 끌리는 직업은 표시하면 다시 찾을 수 있어요.</p>}
       {click.refindNote && <p className={styles.refindNote}>{click.refindNote}</p>}
       {jobs.length === 0 ? (
         <p className={styles.muted}>맞는 직업을 찾지 못했어요. 경험을 하나 더 이야기하면 달라질 수 있어요.</p>
