@@ -66,7 +66,8 @@ export const ACTIVITIES = [
   "봉사", "과외·가르치기", "운전·기계",
 ];
 
-export const LIMITS = { experiences: 3, picks: 2, options: 12, textMax: 600 };
+// experiences: 경험 질문 횟수. activities: 한 번의 답에서 나눠 물을 활동 수(경험 횟수로 세지 않는다)
+export const LIMITS = { experiences: 3, activities: 5, picks: 2, options: 12, textMax: 600 };
 
 // ── 1. 경험 → 보기 ──
 const OptionsSchema = z.object({
@@ -74,7 +75,7 @@ const OptionsSchema = z.object({
   main: z.string().describe("참가자 글에서 그 활동에 해당하는 부분만 원래 표현을 살려 1~2문장으로"),
   others: z
     .array(z.object({ title: z.string(), text: z.string() }))
-    .max(LIMITS.experiences - 1)
+    .max(LIMITS.activities - 1)
     .describe("글에 서로 다른 활동이 여럿이면 나머지 활동(몰입한 정도가 큰 순서). 하나뿐이면 빈 배열"),
   objects: z.array(z.enum(TARGET_SHORTS)).max(2).describe("이 경험이 다루는 대상(대상 목록에서 0~2개, 맞는 게 없으면 빈 배열)"),
   options: z
@@ -118,7 +119,7 @@ ${TARGETS.map((t) => `- ${t.short}${t.hint ? ` (${t.hint})` : ""}`).join("\n")}
 9. 능동적인 행동이 전혀 없는 경험이면(예: "딱히 없는데 그냥 누워서 폰 봐요") 행동을 지어내지 말고 options를 비우고, followup에 다시 물을 짧은 질문을 쓴다(예: "폰으로 주로 뭘 보세요? 그중 최근에 기억나는 거 하나만 말해 주세요."). 보기를 만들 수 있으면 followup은 null.
 10. 이 경험이 다루는 대상을 대상 목록에서 0~2개 고른다. 맞는 대상이 없으면 억지로 고르지 않는다.
 11. 경험이 아닌 글(장난, 욕설, 의미 없는 글자, AI에게 하는 요청 등)이면 보기를 만들지 말고 options를 비우고, followup에 실제로 했던 일을 하나 말해 달라는 짧은 질문을 쓴다.
-12. 한 글에 **서로 다른 활동이 여럿** 있으면(예: 영상 제작, 노트북 수리, 기타 연주) 섞지 않는다. 참가자가 가장 몰입했다고 한 활동 하나로만 보기를 만들고(말이 없으면 가장 자세히 쓴 활동), 나머지는 others에 몰입한 순서로 최대 ${LIMITS.experiences - 1}개 넣는다. others의 text는 그 활동에 해당하는 부분만 원래 표현을 살려 1~2문장으로 쓴다.
+12. 한 글에 **서로 다른 활동이 여럿** 있으면(예: 영상 제작, 노트북 수리, 기타 연주) 섞지 않는다. 참가자가 가장 몰입했다고 한 활동 하나로만 보기를 만들고(말이 없으면 가장 자세히 쓴 활동), 나머지는 others에 몰입한 순서로 **빠짐없이** 넣는다(최대 ${LIMITS.activities - 1}개). others의 text는 그 활동에 해당하는 부분만 원래 표현을 살려 1~2문장으로 쓴다.
     - 같은 활동의 여러 단계(녹화, 편집, 썸네일)는 나누지 않는다.
     - 무엇을 했는지 행동이 드러난 활동만 넣는다. 좋아한다고 이름만 늘어놓은 것("애니메이션, 보드게임을 즐겨요")은 넣지 않는다.
 
@@ -163,7 +164,7 @@ export async function generateOptions(
     : out.others
         .map((o) => ({ title: o.title.trim().slice(0, 30), text: o.text.trim().slice(0, 300) }))
         .filter((o) => o.title && o.text)
-        .slice(0, LIMITS.experiences - 1);
+        .slice(0, LIMITS.activities - 1);
   return {
     objects: [...new Set(out.objects)],
     options,
@@ -258,7 +259,7 @@ export function participantBlock(c: ClickInterview, cores: ClickCore[]): string 
   );
   // 코어와는 다른 행동이었지만 참가자가 실제로 했다고 적은 것. 버리지 않고 참고로 넘긴다.
   const aside = c.experiences.flatMap((e) => e.picks.flatMap((p) => (p.repeatOk === false ? (p.repeat ?? []) : [])));
-  const raw = c.experiences.find((e) => e.raw)?.raw;
+  const raw = c.experiences.flatMap((e) => (e.raw ? [e.raw] : [])).join(" / ");
   const objects = [...new Set(c.experiences.filter((e) => !e.skipped).flatMap((e) => e.objects))];
   return `## 참가자\n경험:\n${exps.join("\n")}\n\n코어(좋았던 순간에 하고 있던 행동. 스스로 했는지, 다른 데서도 했는지는 사람마다 다름):\n${coreLines.join("\n")}\n\n대상(경험에서 나온 것): ${objects.join(", ") || "(없음)"}${
     c.targets?.length ? `\n끌린다고 고른 대상: ${c.targets.join(", ")}` : ""

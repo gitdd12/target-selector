@@ -171,7 +171,7 @@ export default function ClickInterview({ id }: { id: string }) {
   // 한 글에 여러 활동을 적었으면 묻지 않고 차례로 다 본다. 보기를 못 만든 활동은 건너뛰고 그다음으로 간다.
   const continueQueue = async (now: Click = click) => {
     let k: Click = now;
-    while (k.queue?.length && k.experiences.length < meta.limits.experiences) {
+    while (k.queue?.length) {
       const d = await call({ action: "options", fromQueue: true }, `다음은 ‘${k.queue[0].title}’ 이야기예요…`);
       if (!d || !d.noOptions) return;
       k = d.click;
@@ -288,9 +288,16 @@ function Chat({
 }) {
   const exp = pending >= 0 ? exps[pending] : null;
   const max = meta.limits.picks;
-  const canMore = exps.length < meta.limits.experiences;
-  const next = !exp && canMore && !follow ? queue[0] : undefined; // 앞 글에서 나눠 둔 다음 활동. 보통은 자동으로 넘어가고, 오류나 새로고침으로 멈췄을 때만 이 상태가 보인다
+  // 경험 번호: 한 답에서 나눈 활동들은 같은 경험 안에서 센다(경험 1 · 2/3)
+  const rounds = exps.filter((e) => !e.queued).length;
+  const canMore = rounds < meta.limits.experiences;
+  const next = !exp && !follow ? queue[0] : undefined; // 앞 글에서 나눠 둔 다음 활동. 보통은 자동으로 넘어가고, 오류나 새로고침으로 멈췄을 때만 이 상태가 보인다
 
+  const inRound = exp || next;
+  const roundNo = inRound ? rounds : Math.min(rounds + 1, meta.limits.experiences);
+  const roundStart = exps.map((e) => !e.queued).lastIndexOf(true);
+  const roundTotal = exps.length - roundStart + queue.length;
+  const roundAt = exps.length - roundStart + (exp ? 0 : 1);
   const [text, setText] = useState("");
   const [sent, setSent] = useState(""); // 서버 응답을 기다리는 동안 보여 줄 내 말
   const [page, setPage] = useState(0);
@@ -409,7 +416,7 @@ function Chat({
   return (
     <main className={styles.chat}>
       <header className={styles.top}>
-        <div className={styles.topTitle}>{`경험 ${Math.min(done + 1, meta.limits.experiences)}`}</div>
+        <div className={styles.topTitle}>{inRound && roundTotal > 1 ? `경험 ${roundNo} · ${roundAt}/${roundTotal}` : `경험 ${roundNo}`}</div>
         <div className={styles.topCtx}>
           고른 대상 · {targets.join(", ")}
           {cores.length > 0 && <> / 코어 후보 · {cores.join(", ")}</>}
@@ -531,7 +538,7 @@ function Chat({
             )}
             {!next && done > 0 && (
               <button className={canMore ? styles.chip : styles.chipDark} onClick={onFinish}>
-                {done === 1 ? "이걸로 결과 보기 (경험 2개를 권해요)" : "결과 보기"}
+                {canMore ? "더 없어요 · 결과 보기" : "결과 보기"}
               </button>
             )}
           </div>

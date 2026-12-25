@@ -77,7 +77,8 @@ export async function POST(req: Request, { params }: Ctx) {
         if (body.fromQueue === true && !queued) return json(view(c));
         const text = queued ? queued.text : clip(body.experience, body.followedUp === true ? LIMITS.textMax * 2 + 200 : LIMITS.textMax);
         if (text.length < 1) return json({ error: "bad_request", message: "경험을 적어 주세요." }, 400);
-        if (c.experiences.length >= LIMITS.experiences) return json({ error: "bad_request", message: "경험은 최대 3개까지예요." }, 400);
+        // 앞 답에서 나눈 활동은 경험 횟수로 세지 않는다
+        if (!queued && c.experiences.filter((e) => !e.queued).length >= LIMITS.experiences) return json({ error: "bad_request", message: "경험은 최대 3개까지예요." }, 400);
         if (c.jobs) return json({ error: "bad_request", message: "이미 결과가 나왔어요." }, 400);
         const followedUp = body.followedUp === true;
         const out = await generateOptions(s, text, followedUp, followedUp || !!queued);
