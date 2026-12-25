@@ -621,6 +621,12 @@ function Results({
         ))}
       </div>
 
+      {click.targets.length > 0 && (
+        <p className={styles.targets}>
+          <b>끌리는 대상 :</b> {click.targets.join(" / ")}
+        </p>
+      )}
+
       <h2 className={styles.title2}>이 코어가 쓰이는 일</h2>
       {jobs.length > 0 && <p className={styles.sub}>안 끌리는 직업은 표시하면 다시 찾을 수 있어요.</p>}
       {click.refindNote && <p className={styles.refindNote}>{click.refindNote}</p>}

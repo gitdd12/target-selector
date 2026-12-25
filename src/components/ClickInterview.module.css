@@ -621,3 +621,13 @@
   color: #8a8a86;
   word-break: keep-all;
 }
+.targets {
+  margin: 14px 0 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #33322e;
+  word-break: keep-all;
+}
+.targets b {
+  color: #8c8a84;
+}

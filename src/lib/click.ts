@@ -292,6 +292,7 @@ export function participantBlock(c: ClickInterview, cores: ClickCore[]): string 
 const JobOut = z.object({
   name: z.string().describe("실제로 있는 직무명(한국에서 쓰는 이름)"),
   core: z.string().describe("주로 맞는 참가자의 코어 이름"),
+  object: z.enum(TARGET_SHORTS).describe("이 직업이 매일 주로 다루는 대상 하나(대상 목록에서)"),
   family: z.string().describe("이 직업의 갈래(2~8자). 매일 하는 핵심 작업과 다루는 것이 비슷한 직업은 똑같은 이름으로. 예: 영상 편집자·예고편 편집자·영화 편집감독·컬러리스트 → 영상 편집"),
   coreUse: z.string().describe("이 코어가 이 일의 어느 업무에 쓰이는지 한 문장(내부 확인용)"),
   fit: z.enum(["잘 맞음", "어느 정도"]).describe("화면에는 일치도 상 / 중으로 보인다"),
@@ -312,13 +313,16 @@ const JOB_RULES = `당신은 "코어 찾기"의 직업 추천 담당입니다. �
 ## 코어 정의
 ${CORES.map((c) => `- ${c.name}: ${c.def}`).join("\n")}
 
+## 대상 목록 (object에 쓰는 이름)
+${TARGETS.map((t) => `- ${t.short}${t.hint ? ` (${t.hint})` : ""}`).join("\n")}
+
 ## 규칙
 1. **실제로 있는 직무명**만 씁니다. 한국에서 쓰는 이름으로 쓰고, 세분된 직무(예: 테크니컬 아티스트, 그래픽스 엔지니어)도 실제로 있으면 써도 됩니다. 지어낸 직함은 쓰지 않습니다.
 2. 직업마다 **코어가 그 일의 어느 업무에 쓰이는지**(coreUse) 짚습니다. 짚을 수 없으면 그 직업은 넣지 않습니다.
 3. 대상은 **경험에서 실제로 나온 것**을 먼저 봅니다. "끌린다고 고른 대상"은 참고일 뿐, 그 대상 하나만 보고 직업을 정하지 않습니다(예: 자연의 원리에 끌린다는 것만으로 물리학자를 넣지 않음).
 4. 참가자가 일하는 방식을 말했으면(예: "바로 결과가 보여서", "혼자 해서", "사람들이랑") 그 직업의 일의 모양과 맞는지 보고, 어긋나면 넣지 않거나 낮춥니다.
 5. 코어가 둘 이상이면 여러 코어가 함께 쓰이는 일을 위에 두고, 앞에 적힌 코어(신호가 더 많은 것)에 무게를 더 둡니다. "(잠정)"이 붙은 코어는 참고로만 봅니다.
-6. 연봉·유행·명성으로 고르지 않습니다. **같은 갈래(family)는 최대 3개**까지만 넣습니다. 매일 하는 핵심 작업과 다루는 것이 비슷하면 직무명이 달라도 같은 갈래입니다(영상 편집자, 예고편 편집자, 영화 편집감독, 컬러리스트는 모두 "영상 편집"). 경험이 여럿이면 한 경험에만 몰지 말고, 코어가 쓰이는 한 다른 경험에서 나온 직업이나 두 경험이 합쳐지는 직업도 넣습니다. 최대 10개를 맞는 순서로 내고, 잘 맞는 게 적으면 개수를 줄입니다.
+6. 연봉·유행·명성으로 고르지 않습니다. **같은 갈래(family)는 최대 3개**까지만 넣습니다. 매일 하는 핵심 작업과 다루는 것이 비슷하면 직무명이 달라도 같은 갈래입니다(영상 편집자, 예고편 편집자, 영화 편집감독, 컬러리스트는 모두 "영상 편집"). **같은 대상(object)도 최대 3개**까지만 넣습니다. object는 직업 이름이나 분야가 아니라 매일 손에 쥐거나 들여다보는 것으로 정합니다. 꽃이나 식물을 다루면 플로리스트든 조경가든 원예 연구원이든 모두 생물 쪽입니다. 3개를 넘기려고 object를 다르게 적지 않습니다. 나머지 자리는 **같은 코어를 다른 대상에 쓰는 직업**으로 채웁니다(예: 꽃을 꽂으며 배치를 다듬는 게 좋았다면 → 공간, 음식, 패션을 다듬는 일). 이때 대상은 다른 경험에서 나온 것, 그다음 끌린다고 고른 대상 순으로 봅니다. 경험이 여럿이면 한 경험에만 몰지 말고, 코어가 쓰이는 한 다른 경험에서 나온 직업이나 두 경험이 합쳐지는 직업도 넣습니다. 최대 10개를 맞는 순서로 내고, 잘 맞는 게 적으면 개수를 줄입니다.
 7. fit: **잘 맞음** = 코어가 그 일의 핵심 업무이고 대상도 경험과 닿음. **어느 정도** = 둘 중 하나만 뚜렷함. "잘 맞음"은 정말 그런 것에만 씁니다. 이 둘에 들지 않고 **조금만 겹치는 직업은 넣지 않습니다**(자리를 채우려고 넣지 않음).
 8. reason은 화면에 보이는 **직업 설명**입니다. 이 일이 실제로 무엇을 하는지 쉬운 말로 알 수 있게 쓰고, 참가자가 쓴 단어나 고른 장면을 하나 넣어 잇습니다. 약어·전문용어는 풀어 씁니다. 같은 문장 틀을 반복하지 않습니다. 코어의 근거에 "스스로 더 함"이 없으면 "시키지 않아도", "스스로"라고 쓰지 않고, "다른 데서도 함"이 없으면 "자꾸", "늘"이라고 쓰지 않습니다.
 9. shape는 **일의 모양** 한 문장입니다. 결과가 나오기까지 걸리는 시간(그 자리에서 / 몇 주 / 몇 년), 정해진 절차인지 답이 없는 문제인지, 혼자인지 사람을 계속 상대하는지, 책상인지 현장인지 중 그 일에서 가장 두드러진 한두 가지를 씁니다. 예: "실험과 계산을 몇 년씩 이어 가야 답이 나오는 연구예요", "고장 난 걸 그 자리에서 고치고 바로 확인해요".
@@ -334,16 +338,18 @@ const REFIND_RULES = `${JOB_RULES}
 - **코어는 바꾸지 않습니다.** 안 끌렸다고 그 코어의 일을 통째로 빼지 않습니다.
 - 안 끌린 직업이 하나뿐이거나 공통점이 뚜렷하지 않으면 짐작을 크게 넓히지 말고, 그 직업과 아주 비슷한 일만 피합니다.
 - "이미 보여 준 직업"은 다시 내지 않습니다. 요청한 개수보다 3개 더 여유 있게, 맞는 순서로 냅니다(앞에서부터 씁니다).
-- 남겨 둔 직업까지 합쳐 같은 갈래는 최대 3개입니다. 이미 3개인 갈래는 끌린 직업이어도 더 내지 말고, 그 직업의 **일의 모양**과 닮은 다른 갈래에서 찾습니다. 같은 갈래면 "갈래" 이름을 그대로 씁니다.
+- 남겨 둔 직업까지 합쳐 같은 갈래와 같은 대상은 각각 최대 3개입니다. 이미 3개인 대상은 더 내지 말고 같은 코어를 다른 대상에 쓰는 직업에서 찾습니다. 이미 3개인 갈래는 끌린 직업이어도 더 내지 말고, 그 직업의 **일의 모양**과 닮은 다른 갈래에서 찾습니다. 같은 갈래면 "갈래" 이름을 그대로 씁니다.
 - note에는 짐작한 점을 단정하지 말고 한 문장으로 씁니다. 예: "안 끌린 일들이 결과가 몇 년씩 걸리는 연구라서, 만들고 바로 확인하는 일 쪽으로 찾았어요."`;
 
-const FAMILY_MAX = 3; // 같은 갈래 직업은 3개까지
+const SAME_MAX = 3; // 같은 갈래, 같은 대상의 직업은 각각 3개까지
 const normName = (n: string) => n.replace(/\s+/g, "").toLowerCase();
 
 // AI가 낸 글은 길이를 자르고, 코어 이름이 목록 밖이면 참가자의 첫 코어로 둔다
 function toJobs(out: z.infer<typeof JobOut>[], cores: string[], skip: Set<string> = new Set(), kept: ClickJob[] = []): ClickJob[] {
-  const families = new Map<string, number>();
-  for (const j of kept) if (j.family) families.set(normName(j.family), (families.get(normName(j.family)) ?? 0) + 1);
+  const count = new Map<string, number>(); // "갈래:영상편집", "대상:영상" → 개수
+  const keysOf = (family?: string, object?: string) => [...(family ? [`갈래:${normName(family)}`] : []), ...(object ? [`대상:${object}`] : [])];
+  const add = (keys: string[]) => keys.forEach((k) => count.set(k, (count.get(k) ?? 0) + 1));
+  for (const j of kept) add(keysOf(j.family, j.object));
   const seen = new Set([...skip].map(normName));
   const jobs: ClickJob[] = [];
   for (const j of out) {
@@ -351,9 +357,9 @@ function toJobs(out: z.infer<typeof JobOut>[], cores: string[], skip: Set<string
     const key = normName(name);
     if (!name || seen.has(key)) continue;
     const family = j.family.trim().slice(0, 20);
-    const n = families.get(normName(family)) ?? 0;
-    if (family && n >= FAMILY_MAX) continue;
-    families.set(normName(family), n + 1);
+    const keys = keysOf(family, j.object);
+    if (keys.some((k) => (count.get(k) ?? 0) >= SAME_MAX)) continue;
+    add(keys);
     seen.add(key);
     jobs.push({
       soc: `ai:${name}`,
@@ -364,6 +370,7 @@ function toJobs(out: z.infer<typeof JobOut>[], cores: string[], skip: Set<string
       shape: j.shape.trim().slice(0, 120),
       coreUse: j.coreUse.trim().slice(0, 160),
       ...(family ? { family } : {}),
+      object: j.object,
     });
   }
   return jobs;
@@ -388,7 +395,7 @@ export async function refindJobs(s: Session): Promise<{ jobs: ClickJob[]; reject
   if (!disliked.length) return { jobs, rejected: c.rejected ?? [], note: c.refindNote ?? "" };
 
   const use = coresForJobs(c.cores ?? judgeCores(c));
-  const line = (j: ClickJob) => `- ${j.name}${j.family ? ` (갈래: ${j.family})` : ""}: ${j.reason}${j.shape ? ` / 일의 모양: ${j.shape}` : ""}`;
+  const line = (j: ClickJob) => `- ${j.name}${j.family ? ` (갈래: ${j.family}${j.object ? `, 대상: ${j.object}` : ""})` : ""}: ${j.reason}${j.shape ? ` / 일의 모양: ${j.shape}` : ""}`;
   const liked = kept.filter((j) => j.reaction === "like");
   const plain = kept.filter((j) => !j.reaction);
   const reactions = [

@@ -484,6 +484,7 @@ export interface ClickJob {
   coreUse?: string; // 코어가 이 일의 어느 업무에 쓰이는지(AI 추천, 내부 확인용)
   shape?: string; // 일의 모양 한 줄(결과가 나오는 속도, 혼자/사람, 틀 등 가장 두드러진 점)
   reaction?: "like" | "dislike"; // 결과 화면에서 끌려요 / 안 끌려요
+  object?: string; // 이 직업이 주로 다루는 대상(대상 19개 중 하나). 같은 대상은 3개까지
   family?: string; // 직업 갈래(비슷한 직업이 몰리지 않게 셀 때 씀)
   fresh?: boolean; // 다시 찾기로 새로 들어온 직업
 }
