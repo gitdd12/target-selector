@@ -1,5 +1,5 @@
 import { clientIp, json, rateLimited, withSession } from "@/lib/api";
-import { ACTIVITIES, CORES, CORE_ACTS, LIMITS, TARGETS, checkRepeats, classifyCustom, findJobs, refindJobs, generateOptions, judgeCores, newClick } from "@/lib/click";
+import { ACTIVITIES, CORES, LIMITS, REPEAT_QUESTIONS, TARGETS, checkRepeats, classifyCustom, findJobs, refindJobs, generateOptions, judgeCores, newClick } from "@/lib/click";
 import { logEvent } from "@/lib/pipeline";
 import type { ClickInterview, ClickPick, Session } from "@/lib/types";
 
@@ -8,7 +8,7 @@ export const maxDuration = 300;
 
 type Ctx = { params: Promise<{ id: string }> };
 
-const view = (c: ClickInterview) => ({ click: c, meta: { targets: TARGETS, activities: ACTIVITIES, limits: LIMITS, acts: CORE_ACTS } });
+const view = (c: ClickInterview) => ({ click: c, meta: { targets: TARGETS, activities: ACTIVITIES, limits: LIMITS, repeatQs: REPEAT_QUESTIONS } });
 // 참가자 글: 제어 문자를 지우고 공백을 하나로 모은 뒤 길이를 자른다
 const clip = (v: unknown, n = LIMITS.textMax) =>
   String(v ?? "")

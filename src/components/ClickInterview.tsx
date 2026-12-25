@@ -21,7 +21,7 @@ type Click = {
   refinds?: number;
   feedbackScore?: number;
 };
-type Meta = { limits: { experiences: number; picks: number }; acts: Record<string, string> };
+type Meta = { limits: { experiences: number; picks: number }; repeatQs: Record<string, string> };
 type Msg = { who: "ai" | "me"; text: string; quote?: string };
 
 const PAGE = 6;
@@ -33,8 +33,6 @@ const Q_FIRST = "최근에 몰입했던 일, 기억에 남거나 재미있었던
 const Q_ANOTHER = "이번엔 다른 경험을 물어볼게요!"; // 경험 2부터 첫 멘트 위에
 const Q_OPTIONS = "그때 뭘 하는 게 좋았어요?";
 const Q_VOL = "이건 누가 시켜서였어요?";
-// "이런 적"이라고 물으면 바로 앞의 "스스로 했나"로 읽혀서, 행동을 인용 칸에 그대로 보여 주고 묻는다(2026-12-25)
-const Q_REP = "이 일 말고 다른 데서도 한 적 있어요? 시켜서 한 것도 괜찮아요. 어디서 어떻게 했는지 짧게 적어 주세요.";
 const A_VOL = { self: "시키지 않았는데 스스로 더 했어요", required: "해야 해서 했어요" } as const;
 
 // 보기 순서를 페이지 안에서만 섞는다(첫 번째만 누르는 버릇을 줄임). 같은 경험이면 늘 같은 순서.
@@ -49,13 +47,13 @@ function shuffled<T>(arr: T[], seed: number): T[] {
   return a;
 }
 
-function confirmMsgs(picks: Pick[], acts: Record<string, string>): Msg[] {
+function confirmMsgs(picks: Pick[], repeatQs: Record<string, string>): Msg[] {
   const out: Msg[] = [];
   for (const p of picks) {
     if (!p.voluntary) break;
     out.push({ who: "ai", text: Q_VOL, quote: p.text }, { who: "me", text: A_VOL[p.voluntary] });
     if (!p.repeat) break;
-    out.push({ who: "ai", text: Q_REP, quote: acts[p.core] }, { who: "me", text: p.repeat.length ? p.repeat.join(", ") : "기억이 안 나요" });
+    out.push({ who: "ai", text: repeatQs[p.core], quote: p.text }, { who: "me", text: p.repeat.length ? p.repeat.join(", ") : "기억이 안 나요" });
   }
   return out;
 }
@@ -331,10 +329,10 @@ function Chat({
     }
     if (stage === "confirm") {
       msgs.push({ who: "me", text: sel.map((p) => p.text).join("\n") });
-      msgs.push(...confirmMsgs(sel, meta.acts));
+      msgs.push(...confirmMsgs(sel, meta.repeatQs));
       const p = sel[qi];
       if (p && sub === "vol" && !p.voluntary) msgs.push({ who: "ai", text: Q_VOL, quote: p.text });
-      if (p && sub === "rep" && !p.repeat) msgs.push({ who: "ai", text: Q_REP, quote: meta.acts[p.core] });
+      if (p && sub === "rep" && !p.repeat) msgs.push({ who: "ai", text: meta.repeatQs[p.core], quote: p.text });
     }
   } else if (next) {
     msgs.push({ who: "ai", text: `다음은 ‘${next.title}’ 이야기예요.`, quote: next.text });
@@ -411,7 +409,7 @@ function Chat({
   const volQ = exp && stage === "confirm" && sub === "vol";
   const repQ = exp && stage === "confirm" && sub === "rep";
   const inputOn = !busy && (!exp ? canMore && !next : choosing || repQ);
-  const placeholder = choosing ? "보기에 없으면 직접 입력해도 돼요" : repQ ? "예: 게임 할 때, 과제 검토할 때" : "과제, 알바, 취미, 드라마";
+  const placeholder = choosing ? "보기에 없으면 직접 입력해도 돼요" : repQ ? "어디서 뭘 했는지 짧게" : "과제, 알바, 취미, 드라마";
   const count = choosing ? sel.length : 0;
   const maxLen = exp ? (repQ ? 120 : 200) : 600; // 서버에서도 같은 길이로 자른다
   const canSend = !busy && (text.trim().length > 0 || count > 0);
