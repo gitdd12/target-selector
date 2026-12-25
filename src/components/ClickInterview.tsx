@@ -326,7 +326,7 @@ function Chat({
     if (exp.queued) msgs.push({ who: "ai", text: `이번엔 ‘${exp.title}’ 이야기예요. ${Q_OPTIONS}`, quote: exp.text });
     else {
       if (roundNo > 1) msgs.push({ who: "ai", text: Q_ANOTHER });
-      msgs.push({ who: "ai", text: Q_FIRST }, { who: "me", text: exp.raw ?? exp.text });
+      msgs.push({ who: "ai", text: Q_FIRST }, { who: "me", text: (exp.raw ?? exp.text).replace(/ \/ \(다시 물음: .*?\) /, "\n") });
       msgs.push({ who: "ai", text: exp.raw ? `여러 가지를 말해 주셨네요. 먼저 ‘${exp.title}’부터 볼게요. ${Q_OPTIONS}` : Q_OPTIONS });
     }
     if (stage === "confirm") {

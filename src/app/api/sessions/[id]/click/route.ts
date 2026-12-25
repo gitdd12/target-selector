@@ -81,7 +81,7 @@ export async function POST(req: Request, { params }: Ctx) {
         if (!queued && c.experiences.filter((e) => !e.queued).length >= LIMITS.experiences) return json({ error: "bad_request", message: "경험은 최대 3개까지예요." }, 400);
         if (c.jobs) return json({ error: "bad_request", message: "이미 결과가 나왔어요." }, 400);
         const followedUp = body.followedUp === true;
-        const out = await generateOptions(s, text, followedUp, followedUp || !!queued);
+        const out = await generateOptions(s, text, followedUp, !!queued);
         if (queued) c.queue = c.queue!.slice(1);
         if (!out.options.length) {
           logEvent(s, "click_followup", `${text} → ${out.followup ?? "(보기 없음)"}`);
