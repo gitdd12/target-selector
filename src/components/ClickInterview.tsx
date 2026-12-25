@@ -25,6 +25,8 @@ type Meta = { limits: { experiences: number; picks: number }; repeatQs: Record<s
 type Msg = { who: "ai" | "me"; text: string; quote?: string };
 
 const PAGE = 6;
+// 대상 이름 안의 쉼표는 /로, 대상끼리는 ·로 나눈다(생물/생명 · 공간 · 소리/음악)
+const targetText = (targets: string[]) => targets.map((t) => t.replace(/,\s*/g, "/")).join(" · ");
 // 대상 검사(quiz.html)와 같은 원 7개 크기
 const SCALE = [40, 33, 26, 18, 26, 33, 40];
 // 저장 값(AI가 내는 값)은 그대로 두고 화면 이름만 바꾼다(2026-12-18). "약함"(하)은 추천하지 않고, 예전 결과에 있어도 보여 주지 않는다.
@@ -419,8 +421,13 @@ function Chat({
       <header className={styles.top}>
         <div className={styles.topTitle}>{inRound && roundTotal > 1 ? `경험 ${roundNo} · ${roundAt}/${roundTotal}` : `경험 ${roundNo}`}</div>
         <div className={styles.topCtx}>
-          고른 대상 · {targets.join(", ")}
-          {cores.length > 0 && <> / 코어 후보 · {cores.join(", ")}</>}
+          고른 대상 : {targetText(targets)}
+          {cores.length > 0 && (
+            <>
+              <br />
+              코어 후보 : {cores.join(" · ")}
+            </>
+          )}
         </div>
       </header>
 
@@ -623,7 +630,7 @@ function Results({
 
       {click.targets.length > 0 && (
         <p className={styles.targets}>
-          <b>끌리는 대상 :</b> {click.targets.join(" / ")}
+          <b>끌리는 대상 :</b> {targetText(click.targets)}
         </p>
       )}
 
