@@ -173,7 +173,7 @@ export default function ClickInterview({ id }: { id: string }) {
   const continueQueue = async (now: Click = click) => {
     let k: Click = now;
     while (k.queue?.length) {
-      const d = await call({ action: "options", fromQueue: true }, `다음은 ‘${k.queue[0].title}’ 이야기예요…`);
+      const d = await call({ action: "options", fromQueue: true }, `‘${k.queue[0].title}’ 보는 중…`);
       if (!d || !d.noOptions) return;
       k = d.click;
     }
@@ -323,11 +323,15 @@ function Chat({
   // 말풍선 목록: 경험마다 새 대화로 시작한다(지난 경험 대화는 지우고, 첫 멘트도 같게). 몇 번째인지는 위 "경험 N"으로.
   const msgs: Msg[] = [];
   if (exp) {
-    if (exp.queued) msgs.push({ who: "ai", text: `이번엔 ‘${exp.title}’ 이야기예요. ${Q_OPTIONS}`, quote: exp.text });
+    if (exp.queued) {
+      // 이름만 적은 활동이면 인용이 제목과 같아서 뺀다
+      const lead = queue.length ? `좋아요, 이번엔 ‘${exp.title}’ 볼게요.` : `마지막으로 ‘${exp.title}’ 볼게요!`;
+      msgs.push({ who: "ai", text: `${lead} ${Q_OPTIONS}`, ...(exp.text !== exp.title ? { quote: exp.text } : {}) });
+    }
     else {
       if (roundNo > 1) msgs.push({ who: "ai", text: Q_ANOTHER });
       msgs.push({ who: "ai", text: Q_FIRST }, { who: "me", text: (exp.raw ?? exp.text).replace(/ \/ \(다시 물음: .*?\) /, "\n") });
-      msgs.push({ who: "ai", text: exp.raw ? `여러 가지를 말해 주셨네요. 먼저 ‘${exp.title}’부터 볼게요. ${Q_OPTIONS}` : Q_OPTIONS });
+      msgs.push({ who: "ai", text: exp.raw ? `좋아요! ‘${exp.title}’부터 볼게요. ${Q_OPTIONS}` : Q_OPTIONS });
     }
     if (stage === "confirm") {
       msgs.push({ who: "me", text: sel.map((p) => p.text).join("\n") });
@@ -337,7 +341,7 @@ function Chat({
       if (p && sub === "rep" && !p.repeat) msgs.push({ who: "ai", text: meta.repeatQs[p.core], quote: p.text });
     }
   } else if (next) {
-    msgs.push({ who: "ai", text: `다음은 ‘${next.title}’ 이야기예요.`, quote: next.text });
+    msgs.push({ who: "ai", text: `좋아요, 이번엔 ‘${next.title}’ 볼게요.` });
   } else if (canMore) {
     if (roundNo > 1) msgs.push({ who: "ai", text: Q_ANOTHER });
     msgs.push({ who: "ai", text: Q_FIRST });
