@@ -82,8 +82,17 @@ export default function ClickReview({ s }: { s: Session }) {
         const rest = e.options.filter((o) => !picked.has(o.core));
         return (
           <div key={i} style={box}>
-            <div className="eyebrow">경험 {i + 1}</div>
+            <div className="eyebrow">
+              경험 {i + 1}
+              {e.title && ` · ${e.title}`}
+            </div>
             <div style={{ ...line, color: "var(--ink)" }}>{e.text}</div>
+            {e.raw && (
+              <details style={{ ...line, ...dim }}>
+                <summary>원래 쓴 글</summary>
+                {e.raw}
+              </details>
+            )}
             {e.skipped && <div style={line}>→ 잘 모르겠어요</div>}
             {e.picks.map((p, n) => (
               <div key={n} style={{ ...line, marginTop: 8 }}>
@@ -91,6 +100,7 @@ export default function ClickReview({ s }: { s: Session }) {
                 {p.custom ? ", 직접 입력" : ""})
                 <br />
                 {p.voluntary === "self" ? "스스로 더 함" : p.voluntary === "required" ? "해야 해서 함" : "시켜서였는지 답 없음"} · 다른 데서도: {p.repeat?.join(", ") || "없음"}
+                {p.repeatOk === false && " (이 코어와 다른 행동이라 반복으로 안 셈)"}
               </div>
             ))}
             {rest.length > 0 && (

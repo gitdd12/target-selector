@@ -1,5 +1,5 @@
 import { clientIp, json, rateLimited, withSession } from "@/lib/api";
-import { ACTIVITIES, CORES, LIMITS, TARGETS, classifyCustom, findJobs, refindJobs, generateOptions, judgeCores, newClick } from "@/lib/click";
+import { ACTIVITIES, CORES, CORE_ACTS, LIMITS, TARGETS, checkRepeats, classifyCustom, findJobs, refindJobs, generateOptions, judgeCores, newClick } from "@/lib/click";
 import { logEvent } from "@/lib/pipeline";
 import type { ClickInterview, ClickPick, Session } from "@/lib/types";
 
@@ -8,7 +8,7 @@ export const maxDuration = 300;
 
 type Ctx = { params: Promise<{ id: string }> };
 
-const view = (c: ClickInterview) => ({ click: c, meta: { targets: TARGETS, activities: ACTIVITIES, limits: LIMITS } });
+const view = (c: ClickInterview) => ({ click: c, meta: { targets: TARGETS, activities: ACTIVITIES, limits: LIMITS, acts: CORE_ACTS } });
 // 참가자 글: 제어 문자를 지우고 공백을 하나로 모은 뒤 길이를 자른다
 const clip = (v: unknown, n = LIMITS.textMax) =>
   String(v ?? "")
@@ -17,7 +17,7 @@ const clip = (v: unknown, n = LIMITS.textMax) =>
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, n);
-const LLM_ACTIONS = ["options", "custom", "jobs", "refind"];
+const LLM_ACTIONS = ["options", "custom", "picks", "jobs", "refind"];
 const coreNames = new Set<string>(CORES.map((c) => c.name));
 
 function ensure(s: Session): ClickInterview {
@@ -72,18 +72,33 @@ export async function POST(req: Request, { params }: Ctx) {
       }
       case "options": {
         // 다시 물은 뒤에는 처음 답 + 질문 + 새 답이 함께 오므로 그만큼 더 받는다
-        const text = clip(body.experience, body.followedUp === true ? LIMITS.textMax * 2 + 200 : LIMITS.textMax);
+        // fromQueue면 앞 글에서 나눠 둔 다음 활동으로 이어 간다
+        const queued = body.fromQueue === true ? c.queue?.[0] : undefined;
+        if (body.fromQueue === true && !queued) return json(view(c));
+        const text = queued ? queued.text : clip(body.experience, body.followedUp === true ? LIMITS.textMax * 2 + 200 : LIMITS.textMax);
         if (text.length < 1) return json({ error: "bad_request", message: "경험을 적어 주세요." }, 400);
         if (c.experiences.length >= LIMITS.experiences) return json({ error: "bad_request", message: "경험은 최대 3개까지예요." }, 400);
         if (c.jobs) return json({ error: "bad_request", message: "이미 결과가 나왔어요." }, 400);
         const followedUp = body.followedUp === true;
-        const out = await generateOptions(s, text, followedUp);
+        const out = await generateOptions(s, text, followedUp, followedUp || !!queued);
+        if (queued) c.queue = c.queue!.slice(1);
         if (!out.options.length) {
           logEvent(s, "click_followup", `${text} → ${out.followup ?? "(보기 없음)"}`);
           // 보기를 못 만들면 경험을 저장하지 않고 다시 묻는다(한 번). 그래도 없으면 다른 경험을 부탁한다.
+          if (queued) return json({ ...view(c), followup: null, noOptions: true });
           return json({ ...view(c), followup: out.followup ?? null, noOptions: !out.followup });
         }
-        c.experiences.push({ text, objects: out.objects, options: out.options, picks: [], at: new Date().toISOString() });
+        const split = out.others.length > 0;
+        c.experiences.push({
+          text: split && out.main ? out.main : text,
+          ...(split ? { title: out.title, raw: text } : {}),
+          ...(queued ? { title: queued.title, queued: true } : {}),
+          objects: out.objects,
+          options: out.options,
+          picks: [],
+          at: new Date().toISOString(),
+        });
+        if (split) c.queue = out.others;
         logEvent(s, "click_experience", `${text} → ${out.options.map((o) => o.core).join(",")}`);
         return json(view(c));
       }
@@ -107,6 +122,7 @@ export async function POST(req: Request, { params }: Ctx) {
             ...(p.voluntary === "self" || p.voluntary === "required" ? { voluntary: p.voluntary } : {}),
             repeat: Array.isArray(p.repeat) ? p.repeat.map((x) => clip(x, 120)).filter(Boolean).slice(0, 5) : [],
           }));
+        await checkRepeats(s, picks);
         e.picks = picks;
         e.skipped = picks.length === 0;
         c.cores = judgeCores(c);

@@ -7,12 +7,13 @@ import styles from "./ClickInterview.module.css";
 
 type Option = { core: string; text: string };
 type Pick = { core: string; text: string; custom?: boolean; voluntary?: "self" | "required"; repeat?: string[] };
-type Experience = { text: string; objects: string[]; options: Option[]; picks: Pick[]; skipped?: boolean };
+type Experience = { text: string; objects: string[]; options: Option[]; picks: Pick[]; skipped?: boolean; title?: string; raw?: string; queued?: boolean };
 type Core = { core: string; signals: string[]; confirmed: boolean; phrases: string[] };
 type Job = { soc: string; name: string; core: string; fit: string; reason: string; shape?: string; reaction?: "like" | "dislike"; fresh?: boolean };
 type Click = {
   targets: string[];
   experiences: Experience[];
+  queue?: { title: string; text: string }[];
   cores?: Core[];
   jobs?: Job[];
   jobsError?: string;
@@ -20,7 +21,7 @@ type Click = {
   refinds?: number;
   feedbackScore?: number;
 };
-type Meta = { limits: { experiences: number; picks: number } };
+type Meta = { limits: { experiences: number; picks: number }; acts: Record<string, string> };
 type Msg = { who: "ai" | "me"; text: string; quote?: string };
 
 const PAGE = 6;
@@ -31,7 +32,8 @@ const FIT_LABEL: Record<string, string> = { "잘 맞음": "일치도 상", "어�
 const Q_FIRST = "최근에 몰입했던 일, 기억에 남거나 재미있었던 일 아무거나 말해 주세요. 알바나 취미, 단순히 드라마 같은 걸 본 것도 괜찮아요.";
 const Q_OPTIONS = "그때 뭘 하는 게 좋았어요?";
 const Q_VOL = "이건 누가 시켜서였어요?";
-const Q_REP = "다른 데서도 이런 적 있어요? 있으면 어디서였는지 짧게 적어 주세요.";
+// "이런 적"이라고 물으면 바로 앞의 "스스로 했나"로 읽혀서, 행동을 그대로 넣어 묻는다(2026-12-25)
+const qRep = (act: string) => `${act}, 이 일 말고 다른 데서도 한 적 있어요? 시켜서 한 것도 괜찮아요. 어디서 어떻게 했는지 짧게 적어 주세요.`;
 const A_VOL = { self: "시키지 않았는데 스스로 더 했어요", required: "해야 해서 했어요" } as const;
 
 // 보기 순서를 페이지 안에서만 섞는다(첫 번째만 누르는 버릇을 줄임). 같은 경험이면 늘 같은 순서.
@@ -46,13 +48,13 @@ function shuffled<T>(arr: T[], seed: number): T[] {
   return a;
 }
 
-function confirmMsgs(picks: Pick[]): Msg[] {
+function confirmMsgs(picks: Pick[], acts: Record<string, string>): Msg[] {
   const out: Msg[] = [];
   for (const p of picks) {
     if (!p.voluntary) break;
     out.push({ who: "ai", text: Q_VOL, quote: p.text }, { who: "me", text: A_VOL[p.voluntary] });
     if (!p.repeat) break;
-    out.push({ who: "ai", text: Q_REP }, { who: "me", text: p.repeat.length ? p.repeat.join(", ") : "없어요" });
+    out.push({ who: "ai", text: qRep(acts[p.core]) }, { who: "me", text: p.repeat.length ? p.repeat.join(", ") : "없어요" });
   }
   return out;
 }
@@ -166,6 +168,16 @@ export default function ClickInterview({ id }: { id: string }) {
   const done = exps.filter((e) => !e.skipped && e.picks.length > 0).length;
   const cores = (click.cores ?? []).map((k) => k.core);
 
+  // 한 글에 여러 활동을 적었으면 묻지 않고 차례로 다 본다. 보기를 못 만든 활동은 건너뛰고 그다음으로 간다.
+  const continueQueue = async (now: Click = click) => {
+    let k: Click = now;
+    while (k.queue?.length && k.experiences.length < meta.limits.experiences) {
+      const d = await call({ action: "options", fromQueue: true }, `다음은 ‘${k.queue[0].title}’ 이야기예요…`);
+      if (!d || !d.noOptions) return;
+      k = d.click;
+    }
+  };
+
   return (
     <Chat
       key={pending >= 0 ? `o${pending}` : `e${exps.length}`}
@@ -193,9 +205,17 @@ export default function ClickInterview({ id }: { id: string }) {
         }
         return true;
       }}
+      queue={click.queue ?? []}
+      onContinue={continueQueue}
       onCustom={(text) => call({ action: "custom", index: pending, text }, "확인하는 중…")}
-      onPicks={(picks) => call({ action: "picks", index: pending, picks })}
-      onSkip={() => call({ action: "skip", index: pending })}
+      onPicks={async (picks) => {
+        const d = await call({ action: "picks", index: pending, picks });
+        if (d) await continueQueue(d.click);
+      }}
+      onSkip={async () => {
+        const d = await call({ action: "skip", index: pending });
+        if (d) await continueQueue(d.click);
+      }}
       onFinish={() => call({ action: "jobs" }, "직업을 찾는 중… (30초~1분)")}
     />
   );
@@ -238,6 +258,8 @@ function Chat({
   error,
   follow,
   notice,
+  queue,
+  onContinue,
   onRetry,
   onExperience,
   onCustom,
@@ -255,6 +277,8 @@ function Chat({
   error: string;
   follow: { original: string; question: string } | null;
   notice: string;
+  queue: { title: string; text: string }[];
+  onContinue: () => Promise<void>;
   onRetry?: () => void;
   onExperience: (t: string) => Promise<boolean>;
   onCustom: (text: string) => Promise<{ custom?: { text: string; core: string | null } } | null>;
@@ -265,6 +289,7 @@ function Chat({
   const exp = pending >= 0 ? exps[pending] : null;
   const max = meta.limits.picks;
   const canMore = exps.length < meta.limits.experiences;
+  const next = !exp && canMore && !follow ? queue[0] : undefined; // 앞 글에서 나눠 둔 다음 활동. 보통은 자동으로 넘어가고, 오류나 새로고침으로 멈췄을 때만 이 상태가 보인다
 
   const [text, setText] = useState("");
   const [sent, setSent] = useState(""); // 서버 응답을 기다리는 동안 보여 줄 내 말
@@ -290,14 +315,20 @@ function Chat({
   // 말풍선 목록: 경험마다 새 대화로 시작한다(지난 경험 대화는 지우고, 첫 멘트도 같게). 몇 번째인지는 위 "경험 N"으로.
   const msgs: Msg[] = [];
   if (exp) {
-    msgs.push({ who: "ai", text: Q_FIRST }, { who: "me", text: exp.text }, { who: "ai", text: Q_OPTIONS });
+    if (exp.queued) msgs.push({ who: "ai", text: `이번엔 ‘${exp.title}’ 이야기예요. ${Q_OPTIONS}`, quote: exp.text });
+    else {
+      msgs.push({ who: "ai", text: Q_FIRST }, { who: "me", text: exp.raw ?? exp.text });
+      msgs.push({ who: "ai", text: exp.raw ? `여러 가지를 말해 주셨네요. 먼저 ‘${exp.title}’부터 볼게요. ${Q_OPTIONS}` : Q_OPTIONS });
+    }
     if (stage === "confirm") {
       msgs.push({ who: "me", text: sel.map((p) => p.text).join("\n") });
-      msgs.push(...confirmMsgs(sel));
+      msgs.push(...confirmMsgs(sel, meta.acts));
       const p = sel[qi];
       if (p && sub === "vol" && !p.voluntary) msgs.push({ who: "ai", text: Q_VOL, quote: p.text });
-      if (p && sub === "rep" && !p.repeat) msgs.push({ who: "ai", text: Q_REP });
+      if (p && sub === "rep" && !p.repeat) msgs.push({ who: "ai", text: qRep(meta.acts[p.core]) });
     }
+  } else if (next) {
+    msgs.push({ who: "ai", text: `다음은 ‘${next.title}’ 이야기예요.`, quote: next.text });
   } else if (canMore) {
     msgs.push({ who: "ai", text: Q_FIRST });
     if (follow) msgs.push({ who: "me", text: follow.original }, { who: "ai", text: follow.question });
@@ -369,7 +400,7 @@ function Chat({
   const choosing = exp && stage === "choose";
   const volQ = exp && stage === "confirm" && sub === "vol";
   const repQ = exp && stage === "confirm" && sub === "rep";
-  const inputOn = !busy && (!exp ? canMore : choosing || repQ);
+  const inputOn = !busy && (!exp ? canMore && !next : choosing || repQ);
   const placeholder = choosing ? "보기에 없으면 직접 입력해도 돼요" : repQ ? "예: 게임 할 때, 과제 검토할 때" : "과제, 알바, 취미, 드라마";
   const count = choosing ? sel.length : 0;
   const maxLen = exp ? (repQ ? 120 : 200) : 600; // 서버에서도 같은 길이로 자른다
@@ -491,11 +522,18 @@ function Chat({
           </div>
         )}
 
-        {!exp && done > 0 && !busy && (
+        {!exp && !busy && (next || done > 0) && (
           <div className={styles.chipRow}>
-            <button className={canMore ? styles.chip : styles.chipDark} onClick={onFinish}>
-              {done === 1 ? "이걸로 결과 보기 (경험 2개를 권해요)" : "결과 보기"}
-            </button>
+            {next && (
+              <button className={styles.chipDark} onClick={() => onContinue()}>
+                이어서 하기
+              </button>
+            )}
+            {!next && done > 0 && (
+              <button className={canMore ? styles.chip : styles.chipDark} onClick={onFinish}>
+                {done === 1 ? "이걸로 결과 보기 (경험 2개를 권해요)" : "결과 보기"}
+              </button>
+            )}
           </div>
         )}
 

@@ -451,7 +451,8 @@ export interface ClickPick {
   text: string; // 참가자가 고른 보기 문장, 또는 직접 입력
   custom?: boolean; // 직접 입력이었는지
   voluntary?: "self" | "required"; // 보탬: 스스로 더 했다 / 해야 해서 했다
-  repeat?: string[]; // 반복: 다른 데서도 했다고 직접 적은 곳(빈 배열 = 없어요)
+  repeat?: string[]; // 반복: 다른 데서도 했다고 직접 적은 것(빈 배열 = 없어요)
+  repeatOk?: boolean; // 적은 것이 정말 이 코어의 행동인지(AI 확인). false면 반복으로 세지 않는다. 없으면 예전 기록(확인 안 함)
 }
 export interface ClickExperience {
   text: string; // "시키지 않아도 자꾸 하게 되는 것"
@@ -459,6 +460,9 @@ export interface ClickExperience {
   options: { core: string; text: string }[]; // 보기(그럴듯한 순서)
   picks: ClickPick[];
   skipped?: boolean; // "잘 모르겠어요"로 넘김
+  title?: string; // 여러 활동을 한꺼번에 적어 나눴을 때, 이 활동의 짧은 이름
+  raw?: string; // 나누기 전 원래 글(첫 경험에만)
+  queued?: boolean; // 앞 글에서 나눠 둔 활동
   at: string;
 }
 export interface ClickCore {
@@ -480,6 +484,7 @@ export interface ClickJob {
   coreUse?: string; // 코어가 이 일의 어느 업무에 쓰이는지(AI 추천, 내부 확인용)
   shape?: string; // 일의 모양 한 줄(결과가 나오는 속도, 혼자/사람, 틀 등 가장 두드러진 점)
   reaction?: "like" | "dislike"; // 결과 화면에서 끌려요 / 안 끌려요
+  family?: string; // 직업 갈래(비슷한 직업이 몰리지 않게 셀 때 씀)
   fresh?: boolean; // 다시 찾기로 새로 들어온 직업
 }
 export interface ClickInterview {
@@ -487,6 +492,7 @@ export interface ClickInterview {
   targets: string[]; // 끌린다고 고른 대상(짧은 이름) — 기존 대상 검사(quiz.html?mode=click)에서 남긴 것
   targetRatings?: Record<string, number>; // 대상마다 끌림 점수(1~7)
   experiences: ClickExperience[];
+  queue?: { title: string; text: string }[]; // 한 글에 여러 활동을 적었을 때, 이어서 볼 나머지 활동
   cores?: ClickCore[];
   jobs?: ClickJob[];
   jobsError?: string;
