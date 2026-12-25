@@ -32,8 +32,8 @@ const FIT_LABEL: Record<string, string> = { "잘 맞음": "일치도 상", "어�
 const Q_FIRST = "최근에 몰입했던 일, 기억에 남거나 재미있었던 일 아무거나 말해 주세요. 알바나 취미, 단순히 드라마 같은 걸 본 것도 괜찮아요.";
 const Q_OPTIONS = "그때 뭘 하는 게 좋았어요?";
 const Q_VOL = "이건 누가 시켜서였어요?";
-// "이런 적"이라고 물으면 바로 앞의 "스스로 했나"로 읽혀서, 행동을 그대로 넣어 묻는다(2026-12-25)
-const qRep = (act: string) => `${act}, 이 일 말고 다른 데서도 한 적 있어요? 시켜서 한 것도 괜찮아요. 어디서 어떻게 했는지 짧게 적어 주세요.`;
+// "이런 적"이라고 물으면 바로 앞의 "스스로 했나"로 읽혀서, 행동을 인용 칸에 그대로 보여 주고 묻는다(2026-12-25)
+const Q_REP = "이 일 말고 다른 데서도 한 적 있어요? 시켜서 한 것도 괜찮아요. 어디서 어떻게 했는지 짧게 적어 주세요.";
 const A_VOL = { self: "시키지 않았는데 스스로 더 했어요", required: "해야 해서 했어요" } as const;
 
 // 보기 순서를 페이지 안에서만 섞는다(첫 번째만 누르는 버릇을 줄임). 같은 경험이면 늘 같은 순서.
@@ -54,7 +54,7 @@ function confirmMsgs(picks: Pick[], acts: Record<string, string>): Msg[] {
     if (!p.voluntary) break;
     out.push({ who: "ai", text: Q_VOL, quote: p.text }, { who: "me", text: A_VOL[p.voluntary] });
     if (!p.repeat) break;
-    out.push({ who: "ai", text: qRep(acts[p.core]) }, { who: "me", text: p.repeat.length ? p.repeat.join(", ") : "없어요" });
+    out.push({ who: "ai", text: Q_REP, quote: acts[p.core] }, { who: "me", text: p.repeat.length ? p.repeat.join(", ") : "기억이 안 나요" });
   }
   return out;
 }
@@ -332,7 +332,7 @@ function Chat({
       msgs.push(...confirmMsgs(sel, meta.acts));
       const p = sel[qi];
       if (p && sub === "vol" && !p.voluntary) msgs.push({ who: "ai", text: Q_VOL, quote: p.text });
-      if (p && sub === "rep" && !p.repeat) msgs.push({ who: "ai", text: qRep(meta.acts[p.core]) });
+      if (p && sub === "rep" && !p.repeat) msgs.push({ who: "ai", text: Q_REP, quote: meta.acts[p.core] });
     }
   } else if (next) {
     msgs.push({ who: "ai", text: `다음은 ‘${next.title}’ 이야기예요.`, quote: next.text });
@@ -516,7 +516,7 @@ function Chat({
         {repQ && !busy && (
           <div className={styles.chipRow}>
             <button className={styles.chip} onClick={() => answerRep([])}>
-              없어요
+              기억이 안 나요
             </button>
           </div>
         )}
