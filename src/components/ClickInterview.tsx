@@ -30,6 +30,7 @@ const SCALE = [40, 33, 26, 18, 26, 33, 40];
 // 저장 값(AI가 내는 값)은 그대로 두고 화면 이름만 바꾼다(2026-12-18). "약함"(하)은 추천하지 않고, 예전 결과에 있어도 보여 주지 않는다.
 const FIT_LABEL: Record<string, string> = { "잘 맞음": "일치도 상", "어느 정도": "일치도 중" };
 const Q_FIRST = "최근에 몰입했던 일, 기억에 남거나 재미있었던 일 아무거나 말해 주세요. 알바나 취미, 단순히 드라마 같은 걸 본 것도 괜찮아요.";
+const Q_ANOTHER = "이번엔 다른 경험을 물어볼게요!"; // 경험 2부터 첫 멘트 위에
 const Q_OPTIONS = "그때 뭘 하는 게 좋았어요?";
 const Q_VOL = "이건 누가 시켜서였어요?";
 // "이런 적"이라고 물으면 바로 앞의 "스스로 했나"로 읽혀서, 행동을 인용 칸에 그대로 보여 주고 묻는다(2026-12-25)
@@ -324,6 +325,7 @@ function Chat({
   if (exp) {
     if (exp.queued) msgs.push({ who: "ai", text: `이번엔 ‘${exp.title}’ 이야기예요. ${Q_OPTIONS}`, quote: exp.text });
     else {
+      if (roundNo > 1) msgs.push({ who: "ai", text: Q_ANOTHER });
       msgs.push({ who: "ai", text: Q_FIRST }, { who: "me", text: exp.raw ?? exp.text });
       msgs.push({ who: "ai", text: exp.raw ? `여러 가지를 말해 주셨네요. 먼저 ‘${exp.title}’부터 볼게요. ${Q_OPTIONS}` : Q_OPTIONS });
     }
@@ -337,6 +339,7 @@ function Chat({
   } else if (next) {
     msgs.push({ who: "ai", text: `다음은 ‘${next.title}’ 이야기예요.`, quote: next.text });
   } else if (canMore) {
+    if (roundNo > 1) msgs.push({ who: "ai", text: Q_ANOTHER });
     msgs.push({ who: "ai", text: Q_FIRST });
     if (follow) msgs.push({ who: "me", text: follow.original }, { who: "ai", text: follow.question });
     else if (notice) msgs.push({ who: "ai", text: notice });
